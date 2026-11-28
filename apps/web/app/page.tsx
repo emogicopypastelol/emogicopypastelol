@@ -4,14 +4,15 @@ import { StaticCharacterGrid } from "@/components/StaticCharacterGrid";
 import { EmojiTray } from "@/components/EmojiTray";
 import { AdSlot } from "@/components/AdSlot";
 import { RemainingEmojiSection } from "@/components/RemainingEmojiSection";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: {
-    canonical: "https://emogilol.vercel.app",
+    canonical: SITE_URL,
   },
 };
 
-/** Number of popular emoji rendered in initial SSR HTML for fast LCP & small payload */
+/** Rendered in the initial HTML; the rest load on scroll to keep the page small and LCP fast. */
 const INITIAL_COUNT = 120;
 
 export default function Page() {
@@ -29,27 +30,23 @@ export default function Page() {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      url: `https://emogilol.vercel.app/emoji/${item.slug}`,
+      url: `${SITE_URL}/emoji/${item.slug}`,
     })),
   };
 
   return (
     <div className="homepage-layout">
-      {/* JSON-LD structured data for rich snippets */}
       Prithwi singh
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Left Skyscraper Ad Space */}
       <aside className="homepage-sidebar hidden lg:block sticky top-20">
         <AdSlot type="sidebar" />
       </aside>
 
-      {/* Centered Main Content Area */}
       <div className="homepage-center">
-        {/* Page Heading — keyword-optimized for emoji + symbols + unicode */}
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
           Emoji, Symbols &amp; Unicode — Copy and Paste
         </h1>
@@ -57,24 +54,19 @@ export default function Page() {
           Click any emoji to copy it to your clipboard. Build combos with the tray below.
         </p>
 
-        {/* Copy Bar / Emoji Tray (Floatable / Sticky) */}
         <EmojiTray />
 
-        {/* Initial Emojis — Server-Rendered Static Grid (fast LCP, minimal HTML) */}
         <section className="pt-[16px]">
           <StaticCharacterGrid items={initialEmoji} gridId="all-emoji-grid" />
         </section>
 
-        {/* Remaining Emojis — Progressively loaded on scroll/click */}
         <RemainingEmojiSection initialCount={INITIAL_COUNT} />
 
-        {/* Bottom Banner Ad Slot */}
         <div className="mt-8">
           <AdSlot type="banner" />
         </div>
       </div>
 
-      {/* Right Skyscraper Ad Space */}
       <aside className="homepage-sidebar hidden lg:block sticky top-20">
         <AdSlot type="sidebar" />
       </aside>

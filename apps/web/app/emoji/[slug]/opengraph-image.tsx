@@ -49,7 +49,6 @@ export default async function OpenGraphImage({
     fontFamily: "sans-serif",
   };
 
-  // 1. Check if category route
   const category = emojiCategories.find((c) => c.slug === slug);
   if (category) {
     const items = getEmojiByCategory(slug);
@@ -90,7 +89,6 @@ export default async function OpenGraphImage({
     );
   }
 
-  // 2. Individual Emoji Detail route
   const emoji = getEmojiBySlug(slug);
   const char = emoji?.character || "✨";
   const name = emoji?.name || slug;

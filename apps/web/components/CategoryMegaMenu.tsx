@@ -1,102 +1,90 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ICON_MAP, FALLBACK_ICON } from "./CategoryIcon";
 
-interface CategoryMenuItem {
-  name: string;
-  href: string;
-  slug: string;
-}
-
-interface CategoryColumnConfig {
+interface CategoryColumn {
   title: string;
   viewAllHref: string;
   headerSlug: string;
-  items: CategoryMenuItem[];
+  items: { name: string; slug: string }[];
 }
 
-const EMOJI_COLUMN: CategoryColumnConfig = {
-  title: "Emoji",
-  viewAllHref: "/emoji",
-  headerSlug: "flags",
-  items: [
-    { name: "Smileys & Emotion", href: "/emoji/smileys-emotion", slug: "smileys-emotion" },
-    { name: "People & Body", href: "/emoji/people-body", slug: "people-body" },
-    { name: "Animals & Nature", href: "/emoji/animals-nature", slug: "animals-nature" },
-    { name: "Food & Drink", href: "/emoji/food-drink", slug: "food-drink" },
-    { name: "Travel & Places", href: "/emoji/travel-places", slug: "travel-places" },
-    { name: "Activities", href: "/emoji/activities", slug: "activities" },
-    { name: "Objects", href: "/emoji/objects", slug: "objects" },
-    { name: "Symbols", href: "/emoji/symbols", slug: "symbols" },
-    { name: "Flags", href: "/emoji/flags", slug: "flags" },
-  ],
-};
-
-const SYMBOLS_COLUMN: CategoryColumnConfig = {
-  title: "Symbols",
-  viewAllHref: "/symbols",
-  headerSlug: "stars",
-  items: [
-    { name: "Hearts", href: "/symbols/hearts", slug: "hearts" },
-    { name: "Stars", href: "/symbols/stars", slug: "stars" },
-    { name: "Arrows", href: "/symbols/arrows", slug: "arrows" },
-    { name: "Math", href: "/symbols/math", slug: "math" },
-    { name: "Currency", href: "/symbols/currency", slug: "currency" },
-    { name: "Shapes", href: "/symbols/shapes", slug: "shapes" },
-    { name: "Line & Border", href: "/symbols/lines", slug: "lines" },
-    { name: "Music", href: "/symbols/music", slug: "music" },
-    { name: "Weather", href: "/symbols/weather", slug: "weather" },
-    { name: "Technical", href: "/symbols/technical", slug: "technical" },
-    { name: "Greek", href: "/symbols/greek", slug: "greek" },
-  ],
-};
-
-const KAOMOJI_COLUMN: CategoryColumnConfig = {
-  title: "Kaomoji",
-  viewAllHref: "/kaomoji",
-  headerSlug: "cute",
-  items: [
-    { name: "Happy", href: "/kaomoji/happy", slug: "happy" },
-    { name: "Love", href: "/kaomoji/love", slug: "love" },
-    { name: "Cute", href: "/kaomoji/cute", slug: "cute" },
-    { name: "Shrug", href: "/kaomoji/shrug", slug: "shrug" },
-    { name: "Sad", href: "/kaomoji/sad", slug: "sad" },
-    { name: "Angry", href: "/kaomoji/angry", slug: "angry" },
-    { name: "Animals", href: "/kaomoji/animals", slug: "animals" },
-    { name: "Action", href: "/kaomoji/action", slug: "action" },
-  ],
-};
-
-const ALL_COLUMNS = [EMOJI_COLUMN, SYMBOLS_COLUMN, KAOMOJI_COLUMN];
+const COLUMNS: CategoryColumn[] = [
+  {
+    title: "Emoji",
+    viewAllHref: "/emoji",
+    headerSlug: "flags",
+    items: [
+      { name: "Smileys & Emotion", slug: "smileys-emotion" },
+      { name: "People & Body", slug: "people-body" },
+      { name: "Animals & Nature", slug: "animals-nature" },
+      { name: "Food & Drink", slug: "food-drink" },
+      { name: "Travel & Places", slug: "travel-places" },
+      { name: "Activities", slug: "activities" },
+      { name: "Objects", slug: "objects" },
+      { name: "Symbols", slug: "symbols" },
+      { name: "Flags", slug: "flags" },
+    ],
+  },
+  {
+    title: "Symbols",
+    viewAllHref: "/symbols",
+    headerSlug: "stars",
+    items: [
+      { name: "Hearts", slug: "hearts" },
+      { name: "Stars", slug: "stars" },
+      { name: "Arrows", slug: "arrows" },
+      { name: "Math", slug: "math" },
+      { name: "Currency", slug: "currency" },
+      { name: "Shapes", slug: "shapes" },
+      { name: "Line & Border", slug: "lines" },
+      { name: "Music", slug: "music" },
+      { name: "Weather", slug: "weather" },
+      { name: "Technical", slug: "technical" },
+      { name: "Greek", slug: "greek" },
+    ],
+  },
+  {
+    title: "Kaomoji",
+    viewAllHref: "/kaomoji",
+    headerSlug: "cute",
+    items: [
+      { name: "Happy", slug: "happy" },
+      { name: "Love", slug: "love" },
+      { name: "Cute", slug: "cute" },
+      { name: "Shrug", slug: "shrug" },
+      { name: "Sad", slug: "sad" },
+      { name: "Angry", slug: "angry" },
+      { name: "Animals", slug: "animals" },
+      { name: "Action", slug: "action" },
+    ],
+  },
+];
 
 function getIconDef(slug: string) {
   return ICON_MAP[slug] ?? FALLBACK_ICON;
-}
-
-interface CategoryMegaMenuProps {
-  isOpen: boolean;
-  onClose: () => void;
-  triggerRef: React.RefObject<HTMLButtonElement | null>;
-  secondaryTriggerRef?: React.RefObject<HTMLButtonElement | null>;
 }
 
 export function CategoryMegaMenu({
   isOpen,
   onClose,
   triggerRef,
-  secondaryTriggerRef,
-}: CategoryMegaMenuProps) {
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  triggerRef: RefObject<HTMLButtonElement | null>;
+}) {
   const menuRef = useRef<HTMLDivElement>(null);
-  const [caretLeft, setCaretLeft] = React.useState<number | null>(null);
-  const [menuLeft, setMenuLeft] = React.useState<number | null>(null);
+  const [caretLeft, setCaretLeft] = useState<number | null>(null);
+  const [menuLeft, setMenuLeft] = useState<number | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
 
-    // Lock body scroll with scrollbar compensation to eliminate CLS layout shift
+    // Lock body scroll, padding for the removed scrollbar so the page doesn't shift sideways.
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     const originalOverflow = document.body.style.overflow;
     const originalPaddingRight = document.body.style.paddingRight;
@@ -108,19 +96,12 @@ export function CategoryMegaMenu({
 
     // Keep the panel anchored to the Categories trigger while staying in the viewport.
     const updatePosition = () => {
-      if (triggerRef.current && menuRef.current) {
-        const triggerRect = triggerRef.current.getBoundingClientRect();
-        const menuRect = menuRef.current.getBoundingClientRect();
-        const left = Math.max(
-          16,
-          Math.min(
-            triggerRect.left - 12,
-            window.innerWidth - menuRect.width - 16
-          )
-        );
-        setMenuLeft(left);
-        setCaretLeft(triggerRect.left - left + triggerRect.width / 2);
-      }
+      if (!triggerRef.current || !menuRef.current) return;
+      const triggerRect = triggerRef.current.getBoundingClientRect();
+      const menuRect = menuRef.current.getBoundingClientRect();
+      const left = Math.max(16, Math.min(triggerRect.left - 12, window.innerWidth - menuRect.width - 16));
+      setMenuLeft(left);
+      setCaretLeft(triggerRect.left - left + triggerRect.width / 2);
     };
 
     updatePosition();
@@ -134,16 +115,8 @@ export function CategoryMegaMenu({
     };
 
     const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node | null;
-      if (!target) return;
-
-      if (
-        menuRef.current?.contains(target) ||
-        triggerRef.current?.contains(target) ||
-        secondaryTriggerRef?.current?.contains(target)
-      ) {
-        return;
-      }
+      const target = e.target as Node;
+      if (menuRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
       onClose();
     };
 
@@ -157,13 +130,12 @@ export function CategoryMegaMenu({
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isOpen, onClose, triggerRef, secondaryTriggerRef]);
+  }, [isOpen, onClose, triggerRef]);
 
   if (!isOpen) return null;
 
   return (
     <>
-      {/* Backdrop overlay — visible enough to separate menu from page */}
       <div
         className="fixed inset-0 top-[70px] z-40 transition-opacity duration-200"
         style={{ backgroundColor: "rgba(148, 163, 184, 0.14)", backdropFilter: "blur(1px)" }}
@@ -171,7 +143,6 @@ export function CategoryMegaMenu({
         aria-hidden="true"
       />
 
-      {/* Positioning wrapper — centered under navbar */}
       <div
         className="absolute top-full left-0 right-0 z-50 flex justify-start pt-2.5"
         role="menu"
@@ -196,7 +167,6 @@ export function CategoryMegaMenu({
               "0 12px 40px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03)",
           }}
         >
-          {/* Caret arrow */}
           {caretLeft !== null && (
             <div
               className="absolute -top-[7px] w-[13px] h-[13px] bg-white border-t border-l border-[#e2e4e9]"
@@ -208,18 +178,15 @@ export function CategoryMegaMenu({
             />
           )}
 
-          {/* 3-Column layout with dividers as separate elements */}
           <div className="flex flex-col md:flex-row">
-            {ALL_COLUMNS.map((column, colIdx) => {
+            {COLUMNS.map((column, colIdx) => {
               const headerDef = getIconDef(column.headerSlug);
               const HeaderIcon = headerDef.icon;
               return (
-                <React.Fragment key={column.title}>
-                  {/* Vertical divider between columns */}
+                <Fragment key={column.title}>
                   {colIdx > 0 && (
                     <div className="hidden md:block w-px shrink-0 bg-[#f0f0f3] my-1" />
                   )}
-                  {/* Mobile horizontal divider */}
                   {colIdx > 0 && (
                     <div className="md:hidden h-px bg-[#f0f0f3] my-2" />
                   )}
@@ -227,7 +194,6 @@ export function CategoryMegaMenu({
                     className="flex-1 min-w-0 flex flex-col"
                     style={{ padding: "0 14px" }}
                   >
-                    {/* Section Header */}
                     <div className="flex items-center justify-between pb-2 mb-1.5 border-b border-[#f0f0f3]">
                       <div className="flex items-center gap-2.5">
                         <div
@@ -249,15 +215,15 @@ export function CategoryMegaMenu({
                       </Link>
                     </div>
 
-                    {/* Category List */}
                     <div className="flex flex-col">
                       {column.items.map((item) => {
                         const itemDef = getIconDef(item.slug);
                         const ItemIcon = itemDef.icon;
+                        const href = `${column.viewAllHref}/${item.slug}`;
                         return (
                           <Link
-                            key={item.href}
-                            href={item.href}
+                            key={href}
+                            href={href}
                             onClick={onClose}
                             className="flex items-center justify-between h-[30px] px-1 -mx-1 rounded-lg hover:bg-[#f5f6f8] transition-colors duration-150 group"
                           >
@@ -280,7 +246,7 @@ export function CategoryMegaMenu({
                       })}
                     </div>
                   </div>
-                </React.Fragment>
+                </Fragment>
               );
             })}
           </div>

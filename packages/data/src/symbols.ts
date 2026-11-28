@@ -1,12 +1,7 @@
 import type { CharacterItem } from "@repo/types";
 
-// ============================================================
-// Curated Symbols Dataset
-// Each symbol is hand-picked for utility and search relevance.
-// ============================================================
-
 const rawSymbols: CharacterItem[] = [
-  // ── Hearts ──────────────────────────────────────────────────
+  // Hearts
   { id: "black-heart-suit", character: "♥", name: "Black Heart Suit", slug: "black-heart-suit", type: "symbol", category: "hearts", keywords: ["heart", "love", "card", "suit", "black"], unicode: ["U+2665"] },
   { id: "white-heart-suit", character: "♡", name: "White Heart Suit", slug: "white-heart-suit", type: "symbol", category: "hearts", keywords: ["heart", "love", "outline", "white"], unicode: ["U+2661"] },
   { id: "heavy-black-heart", character: "❤", name: "Heavy Black Heart", slug: "heavy-black-heart", type: "symbol", category: "hearts", keywords: ["heart", "love", "red", "heavy"], unicode: ["U+2764"] },
@@ -32,7 +27,7 @@ const rawSymbols: CharacterItem[] = [
   { id: "light-blue-heart", character: "🩵", name: "Light Blue Heart", slug: "light-blue-heart", type: "symbol", category: "hearts", keywords: ["heart", "light blue", "love", "sky"], unicode: ["U+1FA75"] },
   { id: "grey-heart", character: "🩶", name: "Grey Heart", slug: "grey-heart", type: "symbol", category: "hearts", keywords: ["heart", "grey", "gray", "love"], unicode: ["U+1FA76"] },
 
-  // ── Stars ───────────────────────────────────────────────────
+  // Stars
   { id: "black-star", character: "★", name: "Black Star", slug: "black-star", type: "symbol", category: "stars", keywords: ["star", "black", "filled", "solid"], unicode: ["U+2605"] },
   { id: "white-star", character: "☆", name: "White Star", slug: "white-star", type: "symbol", category: "stars", keywords: ["star", "white", "outline", "empty"], unicode: ["U+2606"] },
   { id: "sparkle", character: "❇", name: "Sparkle", slug: "sparkle", type: "symbol", category: "stars", keywords: ["sparkle", "star", "decorative"], unicode: ["U+2747"] },
@@ -46,7 +41,7 @@ const rawSymbols: CharacterItem[] = [
   { id: "glowing-star", character: "🌟", name: "Glowing Star", slug: "glowing-star", type: "symbol", category: "stars", keywords: ["star", "glow", "shine", "bright"], unicode: ["U+1F31F"] },
   { id: "shooting-star", character: "🌠", name: "Shooting Star", slug: "shooting-star", type: "symbol", category: "stars", keywords: ["star", "shooting", "falling", "wish"], unicode: ["U+1F320"] },
 
-  // ── Arrows ──────────────────────────────────────────────────
+  // Arrows
   { id: "right-arrow", character: "→", name: "Right Arrow", slug: "right-arrow", type: "symbol", category: "arrows", keywords: ["arrow", "right", "direction", "forward"], unicode: ["U+2192"] },
   { id: "left-arrow", character: "←", name: "Left Arrow", slug: "left-arrow", type: "symbol", category: "arrows", keywords: ["arrow", "left", "direction", "back"], unicode: ["U+2190"] },
   { id: "up-arrow", character: "↑", name: "Up Arrow", slug: "up-arrow", type: "symbol", category: "arrows", keywords: ["arrow", "up", "direction", "north"], unicode: ["U+2191"] },
@@ -69,7 +64,7 @@ const rawSymbols: CharacterItem[] = [
   { id: "right-arrow-heavy", character: "➔", name: "Heavy Right Arrow", slug: "right-arrow-heavy", type: "symbol", category: "arrows", keywords: ["arrow", "right", "heavy", "bold"], unicode: ["U+2794"] },
   { id: "right-arrow-dashed", character: "⇢", name: "Dashed Right Arrow", slug: "right-arrow-dashed", type: "symbol", category: "arrows", keywords: ["arrow", "right", "dashed"], unicode: ["U+21E2"] },
 
-  // ── Math ────────────────────────────────────────────────────
+  // Math
   { id: "infinity", character: "∞", name: "Infinity", slug: "infinity", type: "symbol", category: "math", keywords: ["infinity", "math", "forever", "unlimited", "aesthetic"], unicode: ["U+221E"] },
   { id: "square-root", character: "√", name: "Square Root", slug: "square-root", type: "symbol", category: "math", keywords: ["square root", "math", "radical"], unicode: ["U+221A"] },
   { id: "plus-minus", character: "±", name: "Plus Minus", slug: "plus-minus", type: "symbol", category: "math", keywords: ["plus", "minus", "math", "approximately"], unicode: ["U+00B1"] },
@@ -97,7 +92,7 @@ const rawSymbols: CharacterItem[] = [
   { id: "fraction-quarter", character: "¼", name: "Fraction One Quarter", slug: "fraction-quarter", type: "symbol", category: "math", keywords: ["quarter", "fraction", "1/4", "math"], unicode: ["U+00BC"] },
   { id: "fraction-three-quarters", character: "¾", name: "Fraction Three Quarters", slug: "fraction-three-quarters", type: "symbol", category: "math", keywords: ["three quarters", "fraction", "3/4", "math"], unicode: ["U+00BE"] },
 
-  // ── Currency ────────────────────────────────────────────────
+  // Currency
   { id: "dollar", character: "$", name: "Dollar Sign", slug: "dollar", type: "symbol", category: "currency", keywords: ["dollar", "money", "usd", "currency"], unicode: ["U+0024"] },
   { id: "euro", character: "€", name: "Euro Sign", slug: "euro", type: "symbol", category: "currency", keywords: ["euro", "money", "eur", "currency", "europe"], unicode: ["U+20AC"] },
   { id: "pound", character: "£", name: "Pound Sign", slug: "pound", type: "symbol", category: "currency", keywords: ["pound", "money", "gbp", "currency", "british"], unicode: ["U+00A3"] },
@@ -110,7 +105,7 @@ const rawSymbols: CharacterItem[] = [
   { id: "turkish-lira", character: "₺", name: "Turkish Lira", slug: "turkish-lira", type: "symbol", category: "currency", keywords: ["lira", "money", "try", "currency", "turkish"], unicode: ["U+20BA"] },
   { id: "baht", character: "฿", name: "Thai Baht", slug: "baht", type: "symbol", category: "currency", keywords: ["baht", "money", "thb", "currency", "thai"], unicode: ["U+0E3F"] },
 
-  // ── Shapes ──────────────────────────────────────────────────
+  // Shapes
   { id: "black-circle", character: "●", name: "Black Circle", slug: "black-circle", type: "symbol", category: "shapes", keywords: ["circle", "black", "filled", "dot", "round"], unicode: ["U+25CF"] },
   { id: "white-circle", character: "○", name: "White Circle", slug: "white-circle", type: "symbol", category: "shapes", keywords: ["circle", "white", "outline", "round"], unicode: ["U+25CB"] },
   { id: "black-square", character: "■", name: "Black Square", slug: "black-square", type: "symbol", category: "shapes", keywords: ["square", "black", "filled", "block"], unicode: ["U+25A0"] },
@@ -124,7 +119,7 @@ const rawSymbols: CharacterItem[] = [
   { id: "ring", character: "◎", name: "Bullseye", slug: "bullseye", type: "symbol", category: "shapes", keywords: ["bullseye", "target", "ring", "circle"], unicode: ["U+25CE"] },
   { id: "lozenge", character: "◊", name: "Lozenge", slug: "lozenge", type: "symbol", category: "shapes", keywords: ["lozenge", "diamond", "shape"], unicode: ["U+25CA"] },
 
-  // ── Music ───────────────────────────────────────────────────
+  // Music
   { id: "eighth-note", character: "♪", name: "Eighth Note", slug: "eighth-note", type: "symbol", category: "music", keywords: ["note", "music", "eighth", "quaver"], unicode: ["U+266A"] },
   { id: "beamed-eighth-notes", character: "♫", name: "Beamed Eighth Notes", slug: "beamed-eighth-notes", type: "symbol", category: "music", keywords: ["notes", "music", "beamed", "eighth"], unicode: ["U+266B"] },
   { id: "quarter-note", character: "♩", name: "Quarter Note", slug: "quarter-note", type: "symbol", category: "music", keywords: ["note", "music", "quarter", "crotchet"], unicode: ["U+2669"] },
@@ -133,7 +128,7 @@ const rawSymbols: CharacterItem[] = [
   { id: "natural", character: "♮", name: "Music Natural", slug: "music-natural", type: "symbol", category: "music", keywords: ["natural", "music", "note"], unicode: ["U+266E"] },
   { id: "sharp", character: "♯", name: "Music Sharp", slug: "music-sharp", type: "symbol", category: "music", keywords: ["sharp", "music", "note", "higher"], unicode: ["U+266F"] },
 
-  // ── Weather ─────────────────────────────────────────────────
+  // Weather
   { id: "sun", character: "☀", name: "Sun", slug: "sun-symbol", type: "symbol", category: "weather", keywords: ["sun", "sunny", "weather", "bright", "hot"], unicode: ["U+2600"] },
   { id: "cloud", character: "☁", name: "Cloud", slug: "cloud-symbol", type: "symbol", category: "weather", keywords: ["cloud", "cloudy", "weather", "overcast"], unicode: ["U+2601"] },
   { id: "umbrella", character: "☂", name: "Umbrella", slug: "umbrella-symbol", type: "symbol", category: "weather", keywords: ["umbrella", "rain", "weather"], unicode: ["U+2602"] },
@@ -144,7 +139,7 @@ const rawSymbols: CharacterItem[] = [
   { id: "first-quarter-moon", character: "☽", name: "First Quarter Moon", slug: "first-quarter-moon", type: "symbol", category: "weather", keywords: ["moon", "crescent", "night", "weather"], unicode: ["U+263D"] },
   { id: "last-quarter-moon", character: "☾", name: "Last Quarter Moon", slug: "last-quarter-moon", type: "symbol", category: "weather", keywords: ["moon", "crescent", "night", "weather"], unicode: ["U+263E"] },
 
-  // ── Technical ───────────────────────────────────────────────
+  // Technical
   { id: "checkmark", character: "✓", name: "Check Mark", slug: "checkmark", type: "symbol", category: "technical", keywords: ["check", "tick", "done", "correct", "yes"], unicode: ["U+2713"] },
   { id: "heavy-checkmark", character: "✔", name: "Heavy Check Mark", slug: "heavy-checkmark", type: "symbol", category: "technical", keywords: ["check", "tick", "done", "correct", "heavy"], unicode: ["U+2714"] },
   { id: "cross-mark", character: "✗", name: "Cross Mark", slug: "cross-mark", type: "symbol", category: "technical", keywords: ["cross", "x", "wrong", "no", "delete"], unicode: ["U+2717"] },
@@ -162,7 +157,7 @@ const rawSymbols: CharacterItem[] = [
   { id: "numero", character: "№", name: "Numero Sign", slug: "numero", type: "symbol", category: "technical", keywords: ["number", "numero", "no"], unicode: ["U+2116"] },
   { id: "ampersand", character: "&", name: "Ampersand", slug: "ampersand", type: "symbol", category: "technical", keywords: ["ampersand", "and", "et"], unicode: ["U+0026"], htmlEntity: "&amp;" },
 
-  // ── Greek ───────────────────────────────────────────────────
+  // Greek
   { id: "alpha-upper", character: "Α", name: "Alpha (Uppercase)", slug: "alpha-upper", type: "symbol", category: "greek", keywords: ["alpha", "greek", "uppercase", "letter"], unicode: ["U+0391"] },
   { id: "alpha-lower", character: "α", name: "Alpha (Lowercase)", slug: "alpha-lower", type: "symbol", category: "greek", keywords: ["alpha", "greek", "lowercase", "letter"], unicode: ["U+03B1"] },
   { id: "beta-upper", character: "Β", name: "Beta (Uppercase)", slug: "beta-upper", type: "symbol", category: "greek", keywords: ["beta", "greek", "uppercase", "letter"], unicode: ["U+0392"] },
@@ -186,7 +181,7 @@ const rawSymbols: CharacterItem[] = [
   { id: "omega-upper", character: "Ω", name: "Omega (Uppercase)", slug: "omega-upper", type: "symbol", category: "greek", keywords: ["omega", "greek", "uppercase", "letter", "ohm"], unicode: ["U+03A9"] },
   { id: "omega-lower", character: "ω", name: "Omega (Lowercase)", slug: "omega-lower", type: "symbol", category: "greek", keywords: ["omega", "greek", "lowercase", "letter"], unicode: ["U+03C9"] },
 
-  // ── Miscellaneous ───────────────────────────────────────────
+  // Miscellaneous
   { id: "peace", character: "☮", name: "Peace Symbol", slug: "peace", type: "symbol", category: "miscellaneous", keywords: ["peace", "symbol", "anti-war"], unicode: ["U+262E"] },
   { id: "yin-yang", character: "☯", name: "Yin Yang", slug: "yin-yang", type: "symbol", category: "miscellaneous", keywords: ["yin", "yang", "balance", "chinese"], unicode: ["U+262F"] },
   { id: "skull-crossbones", character: "☠", name: "Skull and Crossbones", slug: "skull-crossbones", type: "symbol", category: "miscellaneous", keywords: ["skull", "crossbones", "danger", "poison", "pirate"], unicode: ["U+2620"] },

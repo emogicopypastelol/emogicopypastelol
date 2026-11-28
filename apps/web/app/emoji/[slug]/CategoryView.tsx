@@ -7,6 +7,7 @@ import { StaticCharacterGrid } from "@/components/StaticCharacterGrid";
 import { SearchAndTrayBar } from "@/components/SearchAndTrayBar";
 import { AdSlot } from "@/components/AdSlot";
 import { emojiCategoryPagePath } from "@/lib/emojiPagination";
+import { SITE_URL } from "@/lib/site";
 
 interface CategoryViewProps {
   category: Category;
@@ -30,9 +31,7 @@ const CATEGORY_GUIDANCE: Record<string, string> = {
 };
 
 export function CategoryView({ category: cat, items, totalCount, currentPage, totalPages, startIndex }: CategoryViewProps) {
-  const relatedCategories = emojiCategories.filter(
-    (c) => c.slug !== cat.slug
-  );
+  const relatedCategories = emojiCategories.filter((c) => c.slug !== cat.slug);
   const guidance = CATEGORY_GUIDANCE[cat.slug] ?? `Browse ${cat.name.toLowerCase()} emoji for messages, captions, documents, and creative text.`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -40,8 +39,8 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: "https://emogilol.vercel.app/" },
-          { "@type": "ListItem", position: 2, name: "Emoji", item: "https://emogilol.vercel.app/emoji" },
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Emoji", item: `${SITE_URL}/emoji` },
           { "@type": "ListItem", position: 3, name: cat.name + (currentPage > 1 ? " — Page " + currentPage : "") },
         ],
       },
@@ -53,7 +52,7 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
           "@type": "ListItem",
           position: index + 1,
           name: item.name,
-          url: `https://emogilol.vercel.app/emoji/${item.slug}`,
+          url: `${SITE_URL}/emoji/${item.slug}`,
         })),
       },
     ],
@@ -65,10 +64,8 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Search & Interactive Copy Bar (EmojiTray) */}
       <SearchAndTrayBar />
 
-      {/* Breadcrumbs */}
       <nav
         aria-label="Breadcrumb"
         className="flex items-center gap-1.5 text-xs text-muted-foreground mt-5 mb-6"
@@ -84,7 +81,6 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
         <span className="text-foreground font-medium">{cat.name}</span>
       </nav>
 
-      {/* Page Header */}
       <header className="category-hero mt-6 mb-6 flex items-center gap-3.5 rounded-2xl border border-border bg-card px-4 py-4 sm:px-5">
         <CategoryIcon
           slug={cat.slug}
@@ -100,7 +96,6 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
         </div>
       </header>
 
-      {/* Static Emoji Grid — pre-rendered HTML */}
       <section className="content-section" aria-labelledby="emoji-gallery-title">
         <div className="section-heading">
           <div>
@@ -117,12 +112,10 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
         </div>
       </section>
 
-      {/* Ad Slot */}
       <div className="mt-8">
         <AdSlot type="banner" />
       </div>
 
-      {/* Related Categories */}
       <section className="content-section mt-8">
         <div className="section-heading">
           <div>
@@ -151,7 +144,6 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
         </div>
       </section>
 
-      {/* SEO Content */}
       <section className="content-section mt-8 text-sm text-muted-foreground leading-relaxed space-y-3">
         <h2 className="text-base font-semibold text-foreground">
           About {cat.name} Emoji
@@ -164,16 +156,13 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
           paste it into any text message, social media post, document, or code
           file.
         </p>
-          <p>{guidance} Unicode characters may look slightly different across platforms, but the underlying character remains copyable and interoperable.</p>
+        <p>{guidance} Unicode characters may look slightly different across platforms, but the underlying character remains copyable and interoperable.</p>
       </section>
 
-      {/* SEO Emoji Table */}
       <section className="content-section mt-8">
         <div className="section-heading">
           <div>
-            <h2>
-          {cat.name} Emoji on This Page
-            </h2>
+            <h2>{cat.name} Emoji on This Page</h2>
             <p>Names and Unicode code points for the characters on this page.</p>
           </div>
         </div>
@@ -247,6 +236,7 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
             </span>
           )}
         </nav>
-      )}    </div>
+      )}
+    </div>
   );
 }

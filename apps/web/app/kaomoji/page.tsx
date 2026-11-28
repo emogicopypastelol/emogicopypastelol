@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { kaomojiCategories, kaomoji } from "@repo/data";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { AdSlot } from "@/components/AdSlot";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Kaomoji Copy and Paste ¯\\_(ツ)_/¯ (◕‿◕✿) (╯°□°)╯ — Japanese Emoticons",
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
     description:
       "Browse and copy cute Japanese kaomoji emoticons. Shrug, happy, love, cute, sad, angry table flip, animal bears, and cool text faces.",
     type: "website",
-    url: "https://emogilol.vercel.app/kaomoji",
+    url: `${SITE_URL}/kaomoji`,
   },
   twitter: {
     card: "summary_large_image",
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
       "Browse and copy cute Japanese kaomoji emoticons. Shrug, happy, love, cute, sad, angry table flip, animal bears, and cool text faces.",
   },
   alternates: {
-    canonical: "https://emogilol.vercel.app/kaomoji",
+    canonical: `${SITE_URL}/kaomoji`,
   },
 };
 
@@ -43,7 +44,7 @@ export default function KaomojiIndexPage() {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: "https://emogilol.vercel.app/" },
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
           { "@type": "ListItem", position: 2, name: "Kaomoji" },
         ],
       },
@@ -55,7 +56,7 @@ export default function KaomojiIndexPage() {
           "@type": "ListItem",
           position: index + 1,
           name: cat.name,
-          url: `https://emogilol.vercel.app/kaomoji/${cat.slug}`,
+          url: `${SITE_URL}/kaomoji/${cat.slug}`,
         })),
       },
     ],
@@ -67,7 +68,6 @@ export default function KaomojiIndexPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Breadcrumbs */}
       <nav
         aria-label="Breadcrumb"
         className="flex items-center gap-1.5 text-xs text-muted-foreground mb-6"
@@ -87,7 +87,6 @@ export default function KaomojiIndexPage() {
         Click any category to explore and copy full sets, or click any face to copy instantly.
       </p>
 
-      {/* Category Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
         {categoriesWithPreview.map((cat) => (
           <Link
@@ -119,7 +118,6 @@ export default function KaomojiIndexPage() {
               </div>
             </div>
 
-            {/* Preview kaomojis */}
             <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-border/50 text-sm">
               {cat.preview.map((item) => (
                 <span
@@ -135,12 +133,10 @@ export default function KaomojiIndexPage() {
         ))}
       </div>
 
-      {/* Ad slot */}
       <div className="mt-8">
         <AdSlot type="banner" />
       </div>
 
-      {/* SEO Explanatory Content */}
       <section className="mt-12 text-sm text-muted-foreground leading-relaxed space-y-3">
         <h2 className="text-base font-semibold text-foreground">
           What are Kaomoji?

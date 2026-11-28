@@ -5,6 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { SITE_URL } from "@/lib/site";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
   },
   description:
     "Search, discover, and copy emojis, symbols, Unicode characters, arrows, hearts, stars, math symbols, and more. One click to copy.",
-  metadataBase: new URL("https://emogilol.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   keywords: [
     "emoji copy paste",
     "symbols",
@@ -56,10 +57,10 @@ export const metadata: Metadata = {
     follow: true,
   },
   alternates: {
-    canonical: "https://emogilol.vercel.app",
+    canonical: SITE_URL,
     languages: {
-      en: "https://emogilol.vercel.app",
-      "x-default": "https://emogilol.vercel.app",
+      en: SITE_URL,
+      "x-default": SITE_URL,
     },
   },
 };
@@ -88,14 +89,14 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "WebSite",
               name: "CopyPaste Unicode",
-              url: "https://emogilol.vercel.app",
+              url: SITE_URL,
               description:
                 "Search, discover, and copy emojis, symbols, and Unicode characters.",
               inLanguage: "en",
               publisher: {
                 "@type": "Organization",
                 name: "CopyPaste Unicode",
-                url: "https://emogilol.vercel.app",
+                url: SITE_URL,
               },
             }),
           }}

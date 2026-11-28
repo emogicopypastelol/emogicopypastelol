@@ -1,30 +1,25 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { Copy, Check, Code } from "lucide-react";
 import type { CharacterItem } from "@repo/types";
 import { copyToClipboard } from "@/lib/clipboard";
 import { addTrayItem } from "@/lib/storage";
 import { isFlagEmoji, shouldRenderTwemoji, getTwemojiUrl } from "@/lib/flags";
 
-export function EmojiDetailClient({
-  emoji,
-}: {
-  emoji: CharacterItem;
-}) {
-  const [copiedType, setCopiedType] = useState<string | null>(null);
+type CopyTarget = "char" | "shortcode" | "unicode";
 
-  const handleCopy = useCallback(
-    async (text: string, type: string) => {
-      copyToClipboard(text);
-      setCopiedType(type);
-      if (type === "char") {
-        addTrayItem({ character: emoji.character, id: emoji.id });
-      }
-      setTimeout(() => setCopiedType(null), 1500);
-    },
-    [emoji]
-  );
+export function EmojiDetailClient({ emoji }: { emoji: CharacterItem }) {
+  const [copiedType, setCopiedType] = useState<CopyTarget | null>(null);
+
+  function handleCopy(text: string, type: CopyTarget) {
+    copyToClipboard(text);
+    setCopiedType(type);
+    if (type === "char") {
+      addTrayItem({ character: emoji.character, id: emoji.id });
+    }
+    setTimeout(() => setCopiedType(null), 1500);
+  }
 
   const htmlEntity = `&#${emoji.character.codePointAt(0)};`;
   const unicodeStr = emoji.unicode?.join(" ") ?? "";
@@ -34,9 +29,7 @@ export function EmojiDetailClient({
 
   return (
     <div className="space-y-8">
-      {/* Hero Card */}
       <div className="flex flex-col sm:flex-row items-center gap-6 p-6 sm:p-8 rounded-2xl border border-border bg-card shadow-sm">
-        {/* Big Emoji Character Display */}
         <button
           onClick={() => handleCopy(emoji.character, "char")}
           className="relative group w-32 h-32 sm:w-40 sm:h-40 rounded-2xl bg-muted/60 hover:bg-muted flex items-center justify-center text-7xl sm:text-8xl emoji-char transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
@@ -62,7 +55,6 @@ export function EmojiDetailClient({
           )}
         </button>
 
-        {/* Info & Copy Buttons */}
         <div className="flex-1 text-center sm:text-left space-y-3">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
@@ -76,7 +68,6 @@ export function EmojiDetailClient({
           </div>
 
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1.5">
-            {/* Primary Copy Button */}
             <button
               onClick={() => handleCopy(emoji.character, "char")}
               className={`h-10 px-4 rounded-xl font-semibold text-sm transition-all duration-150 flex items-center gap-2 shadow-sm whitespace-nowrap ${
@@ -100,7 +91,6 @@ export function EmojiDetailClient({
               )}
             </button>
 
-            {/* Copy Shortcode */}
             <button
               onClick={() => handleCopy(shortcode, "shortcode")}
               className="h-10 min-w-33 px-3 rounded-xl border border-border bg-background hover:bg-muted text-left transition-colors flex flex-col justify-center gap-0.5"
@@ -115,7 +105,6 @@ export function EmojiDetailClient({
               </span>
             </button>
 
-            {/* Copy Codepoint */}
             <button
               onClick={() => handleCopy(unicodeStr, "unicode")}
               className="h-10 min-w-29 px-3 rounded-xl border border-border bg-background hover:bg-muted text-left transition-colors flex flex-col justify-center gap-0.5"
@@ -132,7 +121,6 @@ export function EmojiDetailClient({
         </div>
       </div>
 
-      {/* Technical Specifications Table */}
       <div className="rounded-xl border border-border bg-card p-5">
         <h2 className="text-base font-semibold mb-3">Technical Information</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -177,8 +165,7 @@ export function EmojiDetailClient({
         </div>
       </div>
 
-      {/* Keywords / Tags */}
-      {emoji.keywords && emoji.keywords.length > 0 && (
+      {emoji.keywords.length > 0 && (
         <div className="space-y-2">
           <h2 className="text-sm font-semibold text-muted-foreground">Keywords & Search Terms</h2>
           <div className="flex flex-wrap gap-1.5">

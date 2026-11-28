@@ -1,34 +1,31 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { Copy, Check, Code } from "lucide-react";
 import type { CharacterItem } from "@repo/types";
 import { copyToClipboard } from "@/lib/clipboard";
 import { addTrayItem } from "@/lib/storage";
 
-export function SymbolDetailClient({ symbol }: { symbol: CharacterItem }) {
-  const [copiedType, setCopiedType] = useState<string | null>(null);
+type CopyTarget = "char" | "unicode" | "html";
 
-  const handleCopy = useCallback(
-    async (text: string, type: string) => {
-      copyToClipboard(text);
-      setCopiedType(type);
-      if (type === "char") {
-        addTrayItem({ character: symbol.character, id: symbol.id });
-      }
-      setTimeout(() => setCopiedType(null), 1500);
-    },
-    [symbol]
-  );
+export function SymbolDetailClient({ symbol }: { symbol: CharacterItem }) {
+  const [copiedType, setCopiedType] = useState<CopyTarget | null>(null);
+
+  function handleCopy(text: string, type: CopyTarget) {
+    copyToClipboard(text);
+    setCopiedType(type);
+    if (type === "char") {
+      addTrayItem({ character: symbol.character, id: symbol.id });
+    }
+    setTimeout(() => setCopiedType(null), 1500);
+  }
 
   const htmlEntity = symbol.htmlEntity ?? `&#${symbol.character.codePointAt(0)};`;
   const unicodeStr = symbol.unicode?.join(" ") ?? "";
 
   return (
     <div className="space-y-8">
-      {/* Hero Card */}
       <div className="flex flex-col sm:flex-row items-center gap-6 p-6 sm:p-8 rounded-2xl border border-border bg-card shadow-sm">
-        {/* Big Symbol Character Display */}
         <button
           onClick={() => handleCopy(symbol.character, "char")}
           className="relative group w-32 h-32 sm:w-40 sm:h-40 rounded-2xl bg-muted/60 hover:bg-muted flex items-center justify-center text-7xl sm:text-8xl emoji-char transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
@@ -43,7 +40,6 @@ export function SymbolDetailClient({ symbol }: { symbol: CharacterItem }) {
           )}
         </button>
 
-        {/* Info & Copy Buttons */}
         <div className="flex-1 text-center sm:text-left space-y-3">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
@@ -57,7 +53,6 @@ export function SymbolDetailClient({ symbol }: { symbol: CharacterItem }) {
           </div>
 
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1.5">
-            {/* Primary Copy Button */}
             <button
               onClick={() => handleCopy(symbol.character, "char")}
               className={`h-10 px-4 rounded-xl font-semibold text-sm transition-all duration-150 flex items-center gap-2 shadow-sm whitespace-nowrap ${
@@ -81,7 +76,6 @@ export function SymbolDetailClient({ symbol }: { symbol: CharacterItem }) {
               )}
             </button>
 
-            {/* Copy Unicode Codepoint */}
             {unicodeStr && (
               <button
                 onClick={() => handleCopy(unicodeStr, "unicode")}
@@ -98,7 +92,6 @@ export function SymbolDetailClient({ symbol }: { symbol: CharacterItem }) {
               </button>
             )}
 
-            {/* Copy HTML Entity */}
             <button
               onClick={() => handleCopy(htmlEntity, "html")}
               className="h-10 min-w-[7rem] px-3 rounded-xl border border-border bg-background hover:bg-muted text-left transition-colors flex flex-col justify-center gap-0.5"
@@ -116,7 +109,6 @@ export function SymbolDetailClient({ symbol }: { symbol: CharacterItem }) {
         </div>
       </div>
 
-      {/* Technical Specifications */}
       <div className="rounded-xl border border-border bg-card p-5">
         <h2 className="text-base font-semibold mb-3">Technical Information</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -153,8 +145,7 @@ export function SymbolDetailClient({ symbol }: { symbol: CharacterItem }) {
         </div>
       </div>
 
-      {/* Keywords / Tags */}
-      {symbol.keywords && symbol.keywords.length > 0 && (
+      {symbol.keywords.length > 0 && (
         <div className="space-y-2">
           <h2 className="text-sm font-semibold text-muted-foreground">Keywords &amp; Search Terms</h2>
           <div className="flex flex-wrap gap-1.5">

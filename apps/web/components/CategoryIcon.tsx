@@ -27,18 +27,15 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-/**
- * Central registry – every category slug maps to a Lucide icon
- * plus a vibrant bg / text colour pair for its circular badge.
- */
-export interface IconDef {
+/** Icon and Tailwind bg/text colour classes for each category slug's circular badge. */
+interface IconDef {
   icon: LucideIcon;
-  bg: string;   // Tailwind bg colour class
-  fg: string;   // Tailwind text colour class
+  bg: string;
+  fg: string;
 }
 
 export const ICON_MAP: Record<string, IconDef> = {
-  /* ── Emoji categories ────────────────────────── */
+  // Emoji categories
   "smileys-emotion": { icon: Smile,      bg: "bg-[#fef3c7]", fg: "text-[#d97706]" },
   "people-body":     { icon: User,       bg: "bg-[#dbeafe]", fg: "text-[#2563eb]" },
   "animals-nature":  { icon: PawPrint,   bg: "bg-[#d1fae5]", fg: "text-[#059669]" },
@@ -49,7 +46,7 @@ export const ICON_MAP: Record<string, IconDef> = {
   "symbols":         { icon: LayoutGrid, bg: "bg-[#ede9fe]", fg: "text-[#6366f1]" },
   "flags":           { icon: Flag,       bg: "bg-[#fee2e2]", fg: "text-[#ef4444]" },
 
-  /* ── Symbol categories ───────────────────────── */
+  // Symbol categories
   "hearts":          { icon: Heart,      bg: "bg-[#ffe4e6]", fg: "text-[#e11d48]" },
   "stars":           { icon: Star,       bg: "bg-[#fef9c3]", fg: "text-[#ca8a04]" },
   "arrows":          { icon: ArrowUpRight, bg: "bg-[#ccfbf1]", fg: "text-[#0d9488]" },
@@ -64,7 +61,7 @@ export const ICON_MAP: Record<string, IconDef> = {
   "latin":           { icon: Sparkles,   bg: "bg-[#dbeafe]", fg: "text-[#3b82f6]" },
   "miscellaneous":   { icon: Sparkles,   bg: "bg-[#e0f2fe]", fg: "text-[#0ea5e9]" },
 
-  /* ── Kaomoji categories ──────────────────────── */
+  // Kaomoji categories
   "happy":           { icon: Smile,      bg: "bg-[#fef08a]", fg: "text-[#ca8a04]" },
   "love":            { icon: Heart,      bg: "bg-[#fbcfe8]", fg: "text-[#db2777]" },
   "cute":            { icon: Sparkles,   bg: "bg-[#e9d5ff]", fg: "text-[#9333ea]" },
@@ -75,13 +72,12 @@ export const ICON_MAP: Record<string, IconDef> = {
   "action":          { icon: Glasses,    bg: "bg-[#a7f3d0]", fg: "text-[#059669]" },
 };
 
-/* Fallback for unknown slugs */
 export const FALLBACK_ICON: IconDef = { icon: LayoutGrid, bg: "bg-[#f1f5f9]", fg: "text-[#64748b]" };
 
 interface CategoryIconProps {
   slug: string;
   alt?: string;
-  /** The outer badge size in pixels (default 28). */
+  /** Badge diameter in px. */
   size?: number;
   className?: string;
 }
@@ -94,7 +90,6 @@ export function CategoryIcon({
 }: CategoryIconProps) {
   const def = ICON_MAP[slug] ?? FALLBACK_ICON;
   const Icon = def.icon;
-  // Icon stroke scales with badge — cap at a reasonable size
   const iconSize = Math.round(size * 0.54);
 
   return (

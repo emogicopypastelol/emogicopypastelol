@@ -1,92 +1,62 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useEffect } from "react";
 import { copyToClipboard } from "@/lib/clipboard";
 import { addTrayItem } from "@/lib/storage";
 
+const FEEDBACK_DURATION_MS = 900;
+
 /**
- * Client-side copy handler that attaches to a StaticCharacterGrid
- * via event delegation. No data prop needed — reads data-* attributes
- * from the clicked button element.
- *
- * Copies character to clipboard, appends to the Copy Bar (EmojiTray),
- * updates recent items in localStorage, and displays a tactile checkmark.
+ * Adds copy-on-click to a server-rendered StaticCharacterGrid through event delegation,
+ * reading each button's data-* attributes, so the grid itself ships no JS.
  */
-export function CopyHandler({
-  gridRef,
-}: {
-  gridRef: string;
-}) {
-  const handleClick = useCallback(async (e: MouseEvent) => {
-    const target = e.target as HTMLElement | null;
-    if (!target) return;
-
-    const button = target.closest<HTMLButtonElement>("button[data-char]");
-    if (!button) return;
-
-    const char = button.dataset.char;
-    if (!char) return;
-
-    const name = button.dataset.name || "";
-    const id = button.dataset.id || char;
-
-    // 1. Instant copy to clipboard
-    copyToClipboard(char);
-
-    // 2. Add to Copy Bar / Tray (dispatches 'copypaste:tray-updated')
-    addTrayItem({ character: char, id });
-
-    // 4. Tactile visual feedback: show checkmark badge
-    const existing = button.querySelector(".copy-feedback");
-    if (existing) existing.remove();
-
-    const badge = document.createElement("span");
-    badge.className = "copy-feedback";
-    badge.textContent = "✓";
-    button.appendChild(badge);
-
-    setTimeout(() => {
-      badge.remove();
-    }, 900);
-  }, []);
-
+export function CopyHandler({ gridRef }: { gridRef: string }) {
   useEffect(() => {
-    // Attach to the specific grid container if available
-    const container = document.getElementById(gridRef);
-    if (container) {
-      container.addEventListener("click", handleClick);
-    }
+    const handleClick = (e: MouseEvent) => {
+      const button = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-char]");
+      const char = button?.dataset.char;
+      if (!button || !char) return;
 
-    // Global image fallback handler if an SVG fails to load
-    const handleImgError = (e: Event) => {
-      const img = e.target as HTMLImageElement | null;
-      if (img && img.tagName === "IMG" && (img.classList.contains("twemoji-emoji-img") || img.classList.contains("flag-emoji-img"))) {
-        const parent = img.parentElement;
-        if (parent) {
-          img.style.display = "none";
-          const char = parent.getAttribute("data-char");
-          if (char) {
-            let fallback = parent.querySelector(".twemoji-fallback") as HTMLElement;
-            if (!fallback) {
-              fallback = document.createElement("span");
-              fallback.className = "twemoji-fallback";
-              fallback.textContent = char;
-              parent.appendChild(fallback);
-            }
-          }
-        }
-      }
+      copyToClipboard(char);
+      addTrayItem({ character: char, id: button.dataset.id || char });
+
+      button.querySelector(".copy-feedback")?.remove();
+      const badge = document.createElement("span");
+      badge.className = "copy-feedback";
+      badge.textContent = "✓";
+      button.appendChild(badge);
+      setTimeout(() => badge.remove(), FEEDBACK_DURATION_MS);
     };
 
+    // Image error events don't bubble, so listen in the capture phase on window.
+    // If a Twemoji SVG fails to load, show the plain character instead.
+    const handleImgError = (e: Event) => {
+      const img = e.target as HTMLImageElement;
+      if (img.tagName !== "IMG") return;
+      if (!img.classList.contains("twemoji-emoji-img") && !img.classList.contains("flag-emoji-img")) return;
+
+      const parent = img.parentElement;
+      if (!parent) return;
+      img.style.display = "none";
+
+      const char = parent.getAttribute("data-char");
+      if (!char || parent.querySelector(".twemoji-fallback")) return;
+
+      const fallback = document.createElement("span");
+      fallback.className = "twemoji-fallback";
+      fallback.textContent = char;
+      parent.appendChild(fallback);
+    };
+
+    const container = document.getElementById(gridRef);
+    container?.addEventListener("click", handleClick);
     window.addEventListener("error", handleImgError, true);
 
     return () => {
-      if (container) {
-        container.removeEventListener("click", handleClick);
-      }
+      container?.removeEventListener("click", handleClick);
       window.removeEventListener("error", handleImgError, true);
     };
-  }, [gridRef, handleClick]);
+  }, [gridRef]);
 
   return null;
 }

@@ -1,9 +1,5 @@
 import type { Category } from "@repo/types";
 
-// ============================================================
-// Category definitions for all character types
-// ============================================================
-
 export const emojiCategories: Category[] = [
   {
     slug: "smileys-emotion",

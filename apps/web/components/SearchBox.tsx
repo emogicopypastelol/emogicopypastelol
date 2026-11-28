@@ -2,29 +2,19 @@
 
 import { useState, useRef, useCallback, useEffect, type KeyboardEvent, type ComponentType } from "react";
 import { Search, X, Loader2 } from "lucide-react";
-import type { CharacterItem, SearchResult, TrayItem } from "@repo/types";
+import type { CharacterItem, SearchResult } from "@repo/types";
 import { loadSearchIndex, getCachedSearchIndex } from "@/lib/searchIndex";
 
-type CharacterGridComponent = ComponentType<{
-  items: CharacterItem[];
-  onAddToTray?: (item: TrayItem) => void;
-}>;
+const MAX_RESULTS = 60;
 
 /**
- * Global search box with client-side instant search.
- * Loads the search index only after the user
- * interacts with the input (focus or typing).
+ * Instant client-side search. The search index, the search code and the result grid are all
+ * loaded lazily, on first focus or keystroke, to keep them out of the initial bundle.
  */
 export function SearchBox({
-  allItems,
-  onClose,
-  onAddToTray,
   autoFocus = false,
   className = "",
 }: {
-  allItems?: CharacterItem[];
-  onClose?: () => void;
-  onAddToTray?: (item: TrayItem) => void;
   autoFocus?: boolean;
   className?: string;
 }) {
@@ -32,115 +22,94 @@ export function SearchBox({
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoadingIndex, setIsLoadingIndex] = useState(false);
   const [isLoadingSearch, setIsLoadingSearch] = useState(false);
+  const [GridComponent, setGridComponent] = useState<ComponentType<{ items: CharacterItem[] }> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const pendingQueryRef = useRef<string>("");
-  const [GridComponent, setGridComponent] = useState<CharacterGridComponent | null>(null);
+  // Latest typed query; async work for an older query checks this and drops its result.
+  const pendingQueryRef = useRef("");
   const gridLoadingRef = useRef(false);
   const gridLoadedRef = useRef(false);
 
-  // Trigger preload of search index
   const ensureIndexLoaded = useCallback(async (): Promise<CharacterItem[]> => {
-    if (allItems && allItems.length > 0) return allItems;
     const cached = getCachedSearchIndex();
     if (cached) return cached;
 
     setIsLoadingIndex(true);
     try {
-      const data = await loadSearchIndex();
-      return data;
+      return await loadSearchIndex();
     } finally {
       setIsLoadingIndex(false);
     }
-  }, [allItems]);
+  }, []);
 
-  // If autoFocus requested, focus and warm up the index
   useEffect(() => {
-    if (autoFocus) {
-      inputRef.current?.focus();
-      ensureIndexLoaded();
-    }
+    if (!autoFocus) return;
+    inputRef.current?.focus();
+    ensureIndexLoaded();
   }, [autoFocus, ensureIndexLoaded]);
 
-  const performSearch = useCallback(
-    async (value: string, items: CharacterItem[]) => {
-      if (value.trim().length === 0) {
-        setResults([]);
-        setIsLoadingSearch(false);
-        return;
-      }
-      setIsLoadingSearch(true);
-      try {
-        const { search } = await import("@repo/search");
-        if (pendingQueryRef.current !== value) return;
-        const searchResults = search(items, value, 60);
-        setResults(searchResults);
-        if (searchResults.length > 0 && !gridLoadedRef.current && !gridLoadingRef.current) {
-          gridLoadingRef.current = true;
-          try {
-            const gridModule = await import("./CharacterGrid");
-            gridLoadedRef.current = true;
-            setGridComponent(() => gridModule.CharacterGrid);
-          } finally {
-            gridLoadingRef.current = false;
-          }
-        }
-      } catch {
-        if (pendingQueryRef.current === value) setResults([]);
-      } finally {
-        if (pendingQueryRef.current === value) setIsLoadingSearch(false);
-      }
-    },
-    []
-  );
-
-  const handleSearch = useCallback(
-    async (value: string) => {
-      setQuery(value);
-      pendingQueryRef.current = value;
-
-      if (value.trim().length === 0) {
-        setResults([]);
-        setIsLoadingSearch(false);
-        return;
-      }
-
-      const items = allItems || getCachedSearchIndex();
-      if (items && items.length > 0) {
-        await performSearch(value, items);
-      } else {
-        const loadedItems = await ensureIndexLoaded();
-        // Only run search if query hasn't changed while loading
-        if (pendingQueryRef.current === value) {
-          await performSearch(value, loadedItems);
+  async function performSearch(value: string, items: CharacterItem[]) {
+    setIsLoadingSearch(true);
+    try {
+      const { search } = await import("@repo/search");
+      if (pendingQueryRef.current !== value) return;
+      const searchResults = search(items, value, MAX_RESULTS);
+      setResults(searchResults);
+      if (searchResults.length > 0 && !gridLoadedRef.current && !gridLoadingRef.current) {
+        gridLoadingRef.current = true;
+        try {
+          const { CharacterGrid } = await import("./CharacterGrid");
+          gridLoadedRef.current = true;
+          setGridComponent(() => CharacterGrid);
+        } finally {
+          gridLoadingRef.current = false;
         }
       }
-    },
-    [allItems, ensureIndexLoaded, performSearch]
-  );
-
-  const handleFocus = useCallback(() => {
-    ensureIndexLoaded();
-  }, [ensureIndexLoaded]);
-
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Escape") {
-      if (query) {
-        setQuery("");
-        setResults([]);
-        pendingQueryRef.current = "";
-        setIsLoadingSearch(false);
-      } else {
-        onClose?.();
-      }
+    } catch {
+      if (pendingQueryRef.current === value) setResults([]);
+    } finally {
+      if (pendingQueryRef.current === value) setIsLoadingSearch(false);
     }
-  };
+  }
 
-  const handleClear = () => {
+  async function handleSearch(value: string) {
+    setQuery(value);
+    pendingQueryRef.current = value;
+
+    if (!value.trim()) {
+      setResults([]);
+      setIsLoadingSearch(false);
+      return;
+    }
+
+    const cached = getCachedSearchIndex();
+    if (cached?.length) {
+      await performSearch(value, cached);
+      return;
+    }
+
+    const items = await ensureIndexLoaded();
+    if (pendingQueryRef.current === value) {
+      await performSearch(value, items);
+    }
+  }
+
+  function resetQuery() {
     setQuery("");
     setResults([]);
     pendingQueryRef.current = "";
+  }
+
+  function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Escape" && query) {
+      resetQuery();
+      setIsLoadingSearch(false);
+    }
+  }
+
+  function handleClear() {
+    resetQuery();
     inputRef.current?.focus();
-  };
+  }
 
   return (
     <div className={`w-full ${className}`}>
@@ -156,7 +125,7 @@ export function SearchBox({
           className="search-input"
           placeholder="Search Emoji, Symbols..."
           value={query}
-          onFocus={handleFocus}
+          onFocus={ensureIndexLoaded}
           onChange={(e) => handleSearch(e.target.value)}
           onKeyDown={handleKeyDown}
           maxLength={200}
@@ -177,16 +146,12 @@ export function SearchBox({
         )}
       </div>
 
-      {/* Results */}
       {results.length > 0 && GridComponent && (
         <div className="mt-4 animate-fade-in">
           <p className="text-sm text-muted-foreground mb-3">
             {results.length} result{results.length !== 1 ? "s" : ""} for &ldquo;{query}&rdquo;
           </p>
-          <GridComponent
-            items={results.map((r) => r.item)}
-            onAddToTray={onAddToTray}
-          />
+          <GridComponent items={results.map((r) => r.item)} />
         </div>
       )}
 

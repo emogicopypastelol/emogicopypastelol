@@ -11,53 +11,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import type { CharacterItem } from "../packages/types/src/index.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const OUT_DIR = path.resolve(ROOT, "apps/web/public/data");
 
-interface CharacterItem {
-  id: string;
-  character: string;
-  name: string;
-  slug: string;
-  type: "emoji" | "symbol" | "kaomoji";
-  category: string;
-  subcategory?: string;
-  keywords: string[];
-  unicode?: string[];
-  version?: string;
-  aliases?: string[];
-  relatedIds?: string[];
-  skinToneSupport?: boolean;
-  htmlEntity?: string;
-}
-
-function getUnicodeCodePoints(char: string): string[] {
-  const codePoints: string[] = [];
-  for (const cp of char) {
-    const code = cp.codePointAt(0);
-    if (code !== undefined) {
-      codePoints.push(`U+${code.toString(16).toUpperCase().padStart(4, "0")}`);
-    }
-  }
-  return codePoints;
-}
-
-function nameToSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 async function main() {
-  // Ensure output dir exists
   fs.mkdirSync(OUT_DIR, { recursive: true });
 
-  // ── Load emoji data from unicode-emoji-json package ──────────
   console.log("📦 Loading emoji data from unicode-emoji-json package...");
 
   const { adaptUnicodeEmojiData } = await import("../packages/data/src/adapter.ts");
@@ -65,7 +27,6 @@ async function main() {
 
   console.log(`   ✓ ${emojiItems.length} emoji items adapted from unicode-emoji-json package`);
 
-  // ── Import symbols from packages/data ─────────────────────────
   console.log("📦 Loading symbols data...");
 
   const { symbols } = await import("../packages/data/src/symbols.ts");
@@ -75,13 +36,12 @@ async function main() {
   console.log(`   ✓ ${symbols.length} symbol items`);
   console.log(`   ✓ ${kaomoji.length} kaomoji items`);
 
-  // ── Validation ────────────────────────────────────────────────
   console.log("🔍 Validating data...");
 
   const allItems = [...emojiItems, ...symbols, ...kaomoji];
   const ids = new Set<string>();
   const slugs = new Set<string>();
-  const emojiCategorySlugs = new Set(emojiCategories.map((c: any) => c.slug));
+  const emojiCategorySlugs = new Set(emojiCategories.map((c) => c.slug));
   let errors = 0;
 
   for (const item of allItems) {
@@ -123,18 +83,16 @@ async function main() {
     console.log(`   ✓ All ${allItems.length} items validated successfully (0 routing collisions)`);
   }
 
-  // ── Update category counts ────────────────────────────────────
   const categoryCounts: Record<string, number> = {};
   for (const item of allItems) {
     categoryCounts[item.category] = (categoryCounts[item.category] || 0) + 1;
   }
 
-  const categoriesWithCounts = allCategories.map((cat: any) => ({
+  const categoriesWithCounts = allCategories.map((cat) => ({
     ...cat,
     count: categoryCounts[cat.slug] || 0,
   }));
 
-  // ── Clean up legacy files ─────────────────────────────────────
   const redundantFiles = ["emoji.json", "symbols.json", "all-characters.json"];
   for (const file of redundantFiles) {
     const filePath = path.join(OUT_DIR, file);
@@ -144,10 +102,9 @@ async function main() {
     }
   }
 
-  // ── Write search indexes (split by type for minimal client payloads) ─
   console.log("💾 Writing search indexes (split by type + combined)...");
 
-  // Minimal search payload: only fields required for local search
+  // Only the fields client-side search needs.
   const toSearchPayload = (item: CharacterItem) => ({
     id: item.id,
     character: item.character,
@@ -157,15 +114,10 @@ async function main() {
     keywords: item.keywords,
   });
 
-  const emojiIndex = emojiItems.map(toSearchPayload);
-  const symbolsIndex = symbols.map(toSearchPayload);
-  const kaomojiIndex = kaomoji.map(toSearchPayload);
-  const searchIndex = allItems.map(toSearchPayload);
-
-  const emojiJson = JSON.stringify(emojiIndex);
-  const symbolsJson = JSON.stringify(symbolsIndex);
-  const kaomojiJson = JSON.stringify(kaomojiIndex);
-  const searchJson = JSON.stringify(searchIndex);
+  const emojiJson = JSON.stringify(emojiItems.map(toSearchPayload));
+  const symbolsJson = JSON.stringify(symbols.map(toSearchPayload));
+  const kaomojiJson = JSON.stringify(kaomoji.map(toSearchPayload));
+  const searchJson = JSON.stringify(allItems.map(toSearchPayload));
 
   fs.writeFileSync(path.join(OUT_DIR, "emoji-index.json"), emojiJson, "utf-8");
   fs.writeFileSync(path.join(OUT_DIR, "symbols-index.json"), symbolsJson, "utf-8");
@@ -185,7 +137,6 @@ async function main() {
     `   ✓ search-index.json (${(Buffer.byteLength(searchJson) / 1024).toFixed(1)} KB — combined)`
   );
 
-  // ── Write categories ──────────────────────────────────────────
   fs.writeFileSync(
     path.join(OUT_DIR, "categories.json"),
     JSON.stringify(categoriesWithCounts, null, 2),

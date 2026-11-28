@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
   description:
     "About CopyPaste Unicode — a free, privacy-first utility for searching and copying emoji, symbols, and Unicode characters. Learn how it works, where the data comes from, and what we collect.",
   alternates: {
-    canonical: "https://emogilol.vercel.app/about",
+    canonical: `${SITE_URL}/about`,
   },
 };
 

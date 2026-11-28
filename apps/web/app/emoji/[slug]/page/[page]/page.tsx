@@ -7,6 +7,7 @@ import {
   emojiCategoryPagePath,
 } from "@/lib/emojiPagination";
 import { CategoryView } from "../../CategoryView";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -36,13 +37,10 @@ export async function generateMetadata({
   const totalPages = Math.ceil(items.length / EMOJI_CATEGORY_PAGE_SIZE);
   if (pageNumber > totalPages) return {};
 
-  const title = category.name + " Emoji — Page " + pageNumber + " — Copy and Paste";
-  const description =
-    "Browse page " + pageNumber + " of " + totalPages + " of " +
-    category.name.toLowerCase() + " emoji. " + category.description +
-    " Copy each character with one click.";
+  const title = `${category.name} Emoji — Page ${pageNumber} — Copy and Paste`;
+  const description = `Browse page ${pageNumber} of ${totalPages} of ${category.name.toLowerCase()} emoji. ${category.description} Copy each character with one click.`;
   const canonical =
-    "https://emogilol.vercel.app" + emojiCategoryPagePath(slug, pageNumber);
+    SITE_URL + emojiCategoryPagePath(slug, pageNumber);
 
   return {
     title,

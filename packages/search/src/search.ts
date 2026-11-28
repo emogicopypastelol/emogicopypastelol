@@ -1,11 +1,8 @@
 import type { CharacterItem, SearchResult } from "@repo/types";
 import { normalize, tokenize } from "./normalize";
 
-/**
- * Compute Levenshtein distance between two strings.
- * Used for fuzzy matching. Bounded at maxDistance for performance.
- */
-function levenshtein(a: string, b: string, maxDistance: number = 2): number {
+/** Bails out with maxDistance + 1 as soon as the distance is known to exceed maxDistance. */
+function levenshtein(a: string, b: string, maxDistance = 2): number {
   if (Math.abs(a.length - b.length) > maxDistance) return maxDistance + 1;
 
   const matrix: number[][] = [];
@@ -35,9 +32,6 @@ function levenshtein(a: string, b: string, maxDistance: number = 2): number {
 }
 
 /**
- * Score a single item against search tokens.
- * Returns score (higher = better match) and match type.
- *
  * Ranking priority:
  * 1. Exact name match (score: 1000)
  * 2. Exact alias match (score: 900)
@@ -54,12 +48,10 @@ function scoreItem(
   const normalizedName = normalize(item.name);
   const normalizedQuery = normalize(query);
 
-  // 1. Exact name match
   if (normalizedName === normalizedQuery) {
     return { score: 1000, matchType: "exact" };
   }
 
-  // 2. Exact alias match
   if (item.aliases) {
     for (const alias of item.aliases) {
       if (normalize(alias) === normalizedQuery) {
@@ -68,12 +60,11 @@ function scoreItem(
     }
   }
 
-  // 3. Prefix match on name
   if (normalizedName.startsWith(normalizedQuery)) {
     return { score: 800 + (normalizedQuery.length / normalizedName.length) * 50, matchType: "prefix" };
   }
 
-  // Check word-level prefix matches in name
+  // Every query word is a prefix of some word in the name.
   const nameTokens = tokenize(item.name);
   let prefixMatches = 0;
   for (const qt of queryTokens) {
@@ -91,8 +82,7 @@ function scoreItem(
     };
   }
 
-  // 4. Keyword match
-  const normalizedKeywords: string[] = item.keywords.map((k) => normalize(k));
+  const normalizedKeywords = item.keywords.map(normalize);
   let keywordMatches = 0;
   for (const qt of queryTokens) {
     for (const kw of normalizedKeywords) {
@@ -103,12 +93,9 @@ function scoreItem(
     }
   }
   if (keywordMatches > 0) {
-    const keywordScore =
-      600 + (keywordMatches / queryTokens.length) * 100;
-    return { score: keywordScore, matchType: "keyword" };
+    return { score: 600 + (keywordMatches / queryTokens.length) * 100, matchType: "keyword" };
   }
 
-  // 5. Category match
   const normalizedCategory = normalize(item.category.replace(/-/g, " "));
   for (const qt of queryTokens) {
     if (normalizedCategory.includes(qt)) {
@@ -116,9 +103,8 @@ function scoreItem(
     }
   }
 
-  // 6. Fuzzy match on name (Levenshtein ≤ 2)
   for (const qt of queryTokens) {
-    if (qt.length < 3) continue; // Skip fuzzy for very short queries
+    if (qt.length < 3) continue;
     for (const nt of nameTokens) {
       const dist = levenshtein(qt, nt);
       if (dist <= 2) {
@@ -133,18 +119,14 @@ function scoreItem(
   return null;
 }
 
-/**
- * Search through items and return ranked results.
- */
 export function search(
   items: CharacterItem[],
   query: string,
-  limit: number = 50
+  limit = 50
 ): SearchResult[] {
-  if (!query || query.trim().length === 0) return [];
-
   const trimmedQuery = query.trim();
-  if (trimmedQuery.length > 200) return []; // Query abuse protection
+  // Very long queries are almost certainly abuse, and scoring them is expensive.
+  if (!trimmedQuery || trimmedQuery.length > 200) return [];
 
   const queryTokens = tokenize(trimmedQuery);
   if (queryTokens.length === 0) return [];
@@ -152,17 +134,10 @@ export function search(
   const results: SearchResult[] = [];
 
   for (const item of items) {
-    const result = scoreItem(item, trimmedQuery, queryTokens);
-    if (result) {
-      results.push({
-        item,
-        score: result.score,
-        matchType: result.matchType,
-      });
-    }
+    const match = scoreItem(item, trimmedQuery, queryTokens);
+    if (match) results.push({ item, ...match });
   }
 
-  // Sort by score descending, then by name alphabetically for ties
   results.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
     return a.item.name.localeCompare(b.item.name);

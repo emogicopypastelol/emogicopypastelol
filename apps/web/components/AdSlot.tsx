@@ -1,8 +1,4 @@
-/**
- * AdSlot — Reserved-dimension ad container.
- * Reserved dimensions prevent CLS (Cumulative Layout Shift).
- * Gracefully handles ad network absence without breaking the page layout.
- */
+/** Fixed-size placeholder; the reserved dimensions prevent layout shift when an ad loads. */
 export function AdSlot({
   type = "banner",
   className = "",
@@ -10,16 +6,9 @@ export function AdSlot({
   type?: "banner" | "sidebar" | "rectangle";
   className?: string;
 }) {
-  const typeClass =
-    type === "sidebar"
-      ? "ad-slot-sidebar"
-      : type === "rectangle"
-        ? "ad-slot-rectangle"
-        : "ad-slot-banner";
-
   return (
     <div
-      className={`ad-slot ${typeClass} ${className}`}
+      className={`ad-slot ad-slot-${type} ${className}`}
       role="complementary"
       aria-label="Advertisement Space"
     >

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
   description: "Terms of service for CopyPaste Unicode.",
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "https://emogilol.vercel.app/terms",
+    canonical: `${SITE_URL}/terms`,
   },
 };
 

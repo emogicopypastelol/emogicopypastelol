@@ -10,8 +10,8 @@ import {
   EMOJI_CATEGORY_PAGE_SIZE,
   emojiCategoryPagePath,
 } from "@/lib/emojiPagination";
+import { SITE_URL } from "@/lib/site";
 
-const BASE_URL = "https://emogilol.vercel.app";
 const configuredUpdatedAt = process.env.CONTENT_UPDATED_AT;
 const configuredLastModified = configuredUpdatedAt
   ? new Date(configuredUpdatedAt)
@@ -27,16 +27,16 @@ const lastModifiedFields = configuredLastModified
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
-    { url: BASE_URL, ...lastModifiedFields, changeFrequency: "weekly", priority: 1.0 },
-    { url: BASE_URL + "/emoji", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
-    { url: BASE_URL + "/symbols", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
-    { url: BASE_URL + "/kaomoji", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
-    { url: BASE_URL + "/about", ...lastModifiedFields, changeFrequency: "monthly", priority: 0.4 },
-    { url: BASE_URL + "/info", ...lastModifiedFields, changeFrequency: "monthly", priority: 0.3 },
+    { url: SITE_URL, ...lastModifiedFields, changeFrequency: "weekly", priority: 1.0 },
+    { url: SITE_URL + "/emoji", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
+    { url: SITE_URL + "/symbols", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
+    { url: SITE_URL + "/kaomoji", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
+    { url: SITE_URL + "/about", ...lastModifiedFields, changeFrequency: "monthly", priority: 0.4 },
+    { url: SITE_URL + "/info", ...lastModifiedFields, changeFrequency: "monthly", priority: 0.3 },
   ];
 
   const emojiCategoryPages: MetadataRoute.Sitemap = emojiCategories.map((category) => ({
-    url: BASE_URL + "/emoji/" + category.slug,
+    url: SITE_URL + "/emoji/" + category.slug,
     ...lastModifiedFields,
     changeFrequency: "weekly",
     priority: 0.85,
@@ -49,7 +49,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) => {
       const pageNumber = index + 2;
       return {
-        url: BASE_URL + emojiCategoryPagePath(category.slug, pageNumber),
+        url: SITE_URL + emojiCategoryPagePath(category.slug, pageNumber),
         ...lastModifiedFields,
         changeFrequency: "weekly" as const,
         priority: 0.75,
@@ -58,7 +58,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   });
 
   const symbolCategoryPages: MetadataRoute.Sitemap = symbolCategories.map((category) => ({
-    url: BASE_URL + "/symbols/" + category.slug,
+    url: SITE_URL + "/symbols/" + category.slug,
     ...lastModifiedFields,
     changeFrequency: "weekly",
     priority: 0.85,
@@ -68,14 +68,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const symbolDetailPages: MetadataRoute.Sitemap = symbols
     .filter((symbol) => !symbolCategorySlugs.has(symbol.slug))
     .map((symbol) => ({
-      url: BASE_URL + "/symbols/" + symbol.slug,
+      url: SITE_URL + "/symbols/" + symbol.slug,
       ...lastModifiedFields,
       changeFrequency: "monthly",
       priority: 0.7,
     }));
 
   const kaomojiCategoryPages: MetadataRoute.Sitemap = kaomojiCategories.map((category) => ({
-    url: BASE_URL + "/kaomoji/" + category.slug,
+    url: SITE_URL + "/kaomoji/" + category.slug,
     ...lastModifiedFields,
     changeFrequency: "weekly",
     priority: 0.85,
@@ -86,7 +86,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const emojiDetailPages: MetadataRoute.Sitemap = allEmoji
     .filter((item) => !emojiCategorySlugs.has(item.slug))
     .map((item) => ({
-      url: BASE_URL + "/emoji/" + item.slug,
+      url: SITE_URL + "/emoji/" + item.slug,
       ...lastModifiedFields,
       changeFrequency: "monthly",
       priority: 0.7,

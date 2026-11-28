@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { ChevronDown, Menu, X } from "lucide-react";
@@ -19,13 +19,7 @@ const MAIN_LINKS = [
   { href: "/kaomoji", label: "Kaomoji" },
 ] as const;
 
-/**
- * NavbarClient — interactive navigation wrapper for the navbar.
- * Handles both:
- * 1. Desktop Categories navigation & MegaMenu dropdown
- * 2. Mobile hamburger button and slide-down drawer
- * Accessible across all viewports without being trapped in hidden parents.
- */
+/** Desktop links + Categories mega menu, and the mobile hamburger drawer. */
 export function NavbarClient() {
   const pathname = usePathname();
 
@@ -34,10 +28,7 @@ export function NavbarClient() {
 
   const categoriesTriggerRef = useRef<HTMLButtonElement>(null);
 
-  const isCategoryActive =
-    pathname?.startsWith("/emoji") ||
-    pathname?.startsWith("/symbols") ||
-    pathname?.startsWith("/kaomoji");
+  const isCategoryActive = MAIN_LINKS.some(({ href }) => pathname.startsWith(href));
 
   useEffect(() => {
     setIsCategoriesOpen(false);
@@ -46,14 +37,13 @@ export function NavbarClient() {
 
   return (
     <>
-      {/* Desktop Categories Button (visible only md and up) */}
       <nav
         className="hidden md:flex items-center gap-2 mr-auto"
         style={{ marginLeft: 36 }}
         aria-label="Main Navigation"
       >
         {MAIN_LINKS.map(({ href, label }) => {
-          const active = pathname?.startsWith(href);
+          const active = pathname.startsWith(href);
           return (
             <Link
               key={href}
@@ -98,7 +88,6 @@ export function NavbarClient() {
         </button>
       </nav>
 
-      {/* Mobile Hamburger Button (visible only below md) */}
       <div className="flex md:hidden items-center">
         <button
           type="button"
@@ -111,19 +100,17 @@ export function NavbarClient() {
         </button>
       </div>
 
-      {/* Category Mega Menu (Desktop) */}
       <CategoryMegaMenu
         isOpen={isCategoriesOpen}
         onClose={() => setIsCategoriesOpen(false)}
         triggerRef={categoriesTriggerRef}
       />
 
-      {/* Mobile Menu Drawer */}
       {isMobileMenuOpen && (
         <div className="border-t border-[#ededee] bg-white px-5 py-4 md:hidden fixed top-[68px] left-0 right-0 z-50 shadow-lg">
           <nav className="flex flex-col gap-1">
             {MAIN_LINKS.map(({ href, label }) => {
-              const active = pathname?.startsWith(href);
+              const active = pathname.startsWith(href);
               return (
                 <Link
                   key={href}

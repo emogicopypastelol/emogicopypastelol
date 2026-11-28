@@ -1,16 +1,13 @@
-/**
- * localStorage wrapper for CopyPaste Unicode platform.
- * Bounded storage, error handling, and graceful degradation
- * for private browsing and quota limits.
- */
-
 import type { TrayItem } from "@repo/types";
 
 const STORAGE_PREFIX = "copypaste:";
 const MAX_TRAY_ITEMS = 200;
 
+export const TRAY_UPDATED_EVENT = "copypaste:tray-updated";
+
 let storageAvailable: boolean | null = null;
 
+// localStorage can exist but throw on write (Safari private mode, quota exceeded), so probe it once.
 function isAvailable(): boolean {
   if (storageAvailable !== null) return storageAvailable;
   if (typeof window === "undefined" || typeof localStorage === "undefined") {
@@ -31,8 +28,7 @@ function getItem<T>(key: string, fallback: T): T {
   if (!isAvailable()) return fallback;
   try {
     const raw = localStorage.getItem(STORAGE_PREFIX + key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
+    return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
   }
@@ -43,40 +39,31 @@ function setItem<T>(key: string, value: T): void {
   try {
     localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
   } catch {
-    // Quota exceeded — silently fail
+    // Quota exceeded: the tray just won't persist.
   }
 }
-
-// ── Emoji Tray / Copy Bar Storage ─────────────────────────────
 
 export function getTrayItems(): TrayItem[] {
   return getItem<TrayItem[]>("tray", []);
 }
 
-export function setTrayItems(items: TrayItem[]): void {
+function setTrayItems(items: TrayItem[]): void {
   setItem("tray", items.slice(0, MAX_TRAY_ITEMS));
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("copypaste:tray-updated", { detail: items }));
-  }
+  window.dispatchEvent(new CustomEvent(TRAY_UPDATED_EVENT, { detail: items }));
 }
 
 export function addTrayItem(item: TrayItem): TrayItem[] {
-  const current = getTrayItems();
-  const updated = [...current, item].slice(0, MAX_TRAY_ITEMS);
+  const updated = [...getTrayItems(), item].slice(0, MAX_TRAY_ITEMS);
   setTrayItems(updated);
   return updated;
 }
 
 export function removeTrayItem(index: number): TrayItem[] {
-  const current = getTrayItems();
-  const updated = current.filter((_, i) => i !== index);
+  const updated = getTrayItems().filter((_, i) => i !== index);
   setTrayItems(updated);
   return updated;
 }
 
 export function clearTray(): void {
-  setItem("tray", []);
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("copypaste:tray-updated", { detail: [] }));
-  }
+  setTrayItems([]);
 }

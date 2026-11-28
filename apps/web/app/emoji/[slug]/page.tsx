@@ -9,27 +9,28 @@ import { StaticCharacterGrid } from "@/components/StaticCharacterGrid";
 import { AdSlot } from "@/components/AdSlot";
 import { CategoryView } from "./CategoryView";
 import { EMOJI_CATEGORY_PAGE_SIZE } from "@/lib/emojiPagination";
+import { ExploreMoreLinks } from "@/components/ExploreMoreLinks";
+import { SITE_URL } from "@/lib/site";
 
-// Generate static params for all 9 emoji categories + all 1,914 emoji items
+// Categories and individual emoji share the /emoji/[slug] route.
 export async function generateStaticParams() {
   const categorySlugs = new Set(emojiCategories.map((cat) => cat.slug));
-  const categoryParams = emojiCategories.map((cat) => ({ slug: cat.slug }));
+  const emoji = getAllEmoji();
 
-  // Invariant guard: ensure no emoji slug silently conflicts with an emoji category slug
-  const emojiParams: { slug: string }[] = [];
-  for (const item of getAllEmoji()) {
-    if (categorySlugs.has(item.slug)) {
-      throw new Error(
-        `[Routing Invariant] Collision detected: emoji slug "${item.slug}" conflicts with category slug "${item.slug}".`
-      );
-    }
-    emojiParams.push({ slug: item.slug });
+  // A collision would silently make an emoji page unreachable, so fail the build instead.
+  const collision = emoji.find((item) => categorySlugs.has(item.slug));
+  if (collision) {
+    throw new Error(
+      `[Routing Invariant] Collision detected: emoji slug "${collision.slug}" conflicts with category slug "${collision.slug}".`
+    );
   }
 
-  return [...categoryParams, ...emojiParams];
+  return [
+    ...emojiCategories.map((cat) => ({ slug: cat.slug })),
+    ...emoji.map((item) => ({ slug: item.slug })),
+  ];
 }
 
-// 404 for any slug not pre-rendered
 export const dynamicParams = false;
 
 export async function generateMetadata({
@@ -39,7 +40,6 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
 
-  // 1. Check if this is a category route
   const cat = emojiCategories.find((c) => c.slug === slug);
   if (cat) {
     const items = getEmojiByCategory(slug);
@@ -58,7 +58,7 @@ export async function generateMetadata({
         title,
         description,
         type: "website",
-        url: `https://emogilol.vercel.app/emoji/${slug}`,
+        url: `${SITE_URL}/emoji/${slug}`,
       },
       twitter: {
         card: "summary",
@@ -66,12 +66,11 @@ export async function generateMetadata({
         description,
       },
       alternates: {
-        canonical: `https://emogilol.vercel.app/emoji/${slug}`,
+        canonical: `${SITE_URL}/emoji/${slug}`,
       },
     };
   }
 
-  // 2. Check if this is an individual emoji route
   const emoji = getEmojiBySlug(slug);
   if (!emoji) return {};
 
@@ -86,7 +85,7 @@ export async function generateMetadata({
       title,
       description,
       type: "website",
-      url: `https://emogilol.vercel.app/emoji/${slug}`,
+      url: `${SITE_URL}/emoji/${slug}`,
     },
     twitter: {
       card: "summary",
@@ -94,7 +93,7 @@ export async function generateMetadata({
       description,
     },
     alternates: {
-      canonical: `https://emogilol.vercel.app/emoji/${slug}`,
+      canonical: `${SITE_URL}/emoji/${slug}`,
     },
   };
 }
@@ -106,7 +105,6 @@ export default async function EmojiOrCategoryPage({
 }) {
   const { slug } = await params;
 
-  // 1. If category matches, render category SSG view
   const cat = emojiCategories.find((c) => c.slug === slug);
   if (cat) {
     const items = getEmojiByCategory(slug);
@@ -122,16 +120,13 @@ export default async function EmojiOrCategoryPage({
     );
   }
 
-  // 2. If emoji matches, render emoji detail SSG view
   const emoji = getEmojiBySlug(slug);
   if (!emoji) notFound();
 
-  const all = getAllEmoji();
-  const related = all
-    .filter((e) => e.category === emoji.category && e.id !== emoji.id)
+  const related = getEmojiByCategory(emoji.category)
+    .filter((e) => e.id !== emoji.id)
     .slice(0, 30);
 
-  // Schema.org JSON-LD
   const emojiCategory = emojiCategories.find((c) => c.slug === emoji.category);
   const categoryName = emojiCategory?.name ?? emoji.category.replace(/-/g, " ");
 
@@ -141,13 +136,13 @@ export default async function EmojiOrCategoryPage({
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: "https://emogilol.vercel.app/" },
-          { "@type": "ListItem", position: 2, name: "Emoji", item: "https://emogilol.vercel.app/emoji" },
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Emoji", item: `${SITE_URL}/emoji` },
           {
             "@type": "ListItem",
             position: 3,
             name: categoryName,
-            item: `https://emogilol.vercel.app/emoji/${emoji.category}`,
+            item: `${SITE_URL}/emoji/${emoji.category}`,
           },
           {
             "@type": "ListItem",
@@ -161,7 +156,7 @@ export default async function EmojiOrCategoryPage({
         name: `${emoji.character} ${emoji.name}`,
         description: `The ${emoji.name} emoji (${emoji.character}) categorized under ${emoji.category}.`,
         termCode: emoji.unicode?.join(" ") ?? "",
-        url: `https://emogilol.vercel.app/emoji/${emoji.slug}`,
+        url: `${SITE_URL}/emoji/${emoji.slug}`,
         inDefinedTermSet: {
           "@type": "DefinedTermSet",
           name: "Unicode Standard",
@@ -172,13 +167,11 @@ export default async function EmojiOrCategoryPage({
 
   return (
     <div className="content-shell mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-      {/* JSON-LD for rich snippets */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Breadcrumbs */}
       <nav
         aria-label="Breadcrumb"
         className="flex items-center gap-1.5 text-xs text-muted-foreground mb-6"
@@ -201,10 +194,8 @@ export default async function EmojiOrCategoryPage({
         <span className="text-foreground font-medium">{emoji.name}</span>
       </nav>
 
-      {/* Main Interactive Detail Client */}
       <EmojiDetailClient emoji={emoji} />
 
-      {/* Related Emojis — Server-Rendered Static Grid */}
       {related.length > 0 && (
         <section className="mt-10">
           <h2 className="text-lg font-semibold mb-3">Related Emojis</h2>
@@ -212,12 +203,10 @@ export default async function EmojiOrCategoryPage({
         </section>
       )}
 
-      {/* Ad slot */}
       <div className="mt-10">
         <AdSlot type="banner" />
       </div>
 
-      {/* SEO Explanatory Content */}
       <section className="mt-10 text-sm text-muted-foreground leading-relaxed space-y-3">
         <h2 className="text-base font-semibold text-foreground">
           About the {emoji.name} ({emoji.character}) Emoji
@@ -230,30 +219,7 @@ export default async function EmojiOrCategoryPage({
         </p>
       </section>
 
-      {/* Internal Cross-Links — distributes link equity to symbols & kaomoji sections */}
-      <nav className="mt-10 pt-6 border-t border-border" aria-label="Explore more character categories">
-        <h2 className="text-base font-semibold text-foreground mb-3">Explore More</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
-          <Link href="/symbols/hearts" className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-border hover:border-primary/40 hover:bg-card-hover transition-all text-sm font-medium">
-            <span className="emoji-char text-lg">♥</span> Heart Symbols
-          </Link>
-          <Link href="/symbols/stars" className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-border hover:border-primary/40 hover:bg-card-hover transition-all text-sm font-medium">
-            <span className="emoji-char text-lg">★</span> Star Symbols
-          </Link>
-          <Link href="/symbols/arrows" className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-border hover:border-primary/40 hover:bg-card-hover transition-all text-sm font-medium">
-            <span className="emoji-char text-lg">→</span> Arrow Symbols
-          </Link>
-          <Link href="/kaomoji" className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-border hover:border-primary/40 hover:bg-card-hover transition-all text-sm font-medium">
-            <span className="text-base">ʕ•ᴥ•ʔ</span> Kaomoji
-          </Link>
-          <Link href="/symbols" className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-border hover:border-primary/40 hover:bg-card-hover transition-all text-sm font-medium">
-            <span className="emoji-char text-lg">∑</span> All Symbols
-          </Link>
-          <Link href="/emoji" className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-border hover:border-primary/40 hover:bg-card-hover transition-all text-sm font-medium">
-            <span className="emoji-char text-lg">😀</span> All Emoji
-          </Link>
-        </div>
-      </nav>
+      <ExploreMoreLinks />
     </div>
   );
 }

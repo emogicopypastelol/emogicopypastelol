@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Site Information & Directory",
   description:
     "Complete directory, site map, legal information, and advertising details for CopyPaste Unicode.",
   alternates: {
-    canonical: "https://emogilol.vercel.app/info",
+    canonical: `${SITE_URL}/info`,
   },
 };
 

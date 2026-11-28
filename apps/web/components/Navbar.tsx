@@ -3,17 +3,12 @@ import { Copy, Info } from "lucide-react";
 import { NavbarClient } from "./NavbarClient";
 import { EmojiCategoryPillNav } from "./EmojiCategoryPillNav";
 
-/**
- * Navbar — Server Component.
- * Static logo, header structure, and Info button are server-rendered (zero JS).
- * Interactive elements (mega menu, mobile menu) are in the NavbarClient boundary.
- */
+/** Server-rendered shell; only the menus inside NavbarClient ship JS. */
 export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 w-full bg-white border-b border-[#e8e8eb]">
         <div className="w-full flex items-center justify-between h-[68px] md:h-[70px] px-4 sm:px-6 md:px-6 lg:px-8 xl:px-10 relative">
-          {/* Logo */}
           <div className="flex items-center shrink-0">
             <Link
               href="/"
@@ -33,23 +28,17 @@ export function Navbar() {
             </Link>
           </div>
 
-          {/* Interactive Navigation (Desktop menu & Mobile drawer) */}
           <NavbarClient />
         </div>
       </header>
 
       <EmojiCategoryPillNav />
 
-      {/* Floating Info Button (Bottom Right) */}
       <InfoButton />
     </>
   );
 }
 
-/**
- * Info button — Server Component.
- * Fixed floating button pointing to /info directory.
- */
 function InfoButton() {
   return (
     <Link

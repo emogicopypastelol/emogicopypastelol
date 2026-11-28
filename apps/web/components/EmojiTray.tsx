@@ -1,101 +1,51 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { X, Pin, Check } from "lucide-react";
 import type { TrayItem } from "@repo/types";
 import { copyToClipboard } from "@/lib/clipboard";
-import { getTrayItems, removeTrayItem, clearTray as clearStorageTray } from "@/lib/storage";
+import { getTrayItems, removeTrayItem, clearTray, TRAY_UPDATED_EVENT } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { isFlagEmoji, shouldRenderTwemoji, getTwemojiUrl } from "@/lib/flags";
 
 /**
- * Emoji Tray — the multi-select queue / Copy Bar from the design reference.
- * Users click emojis to add them to the tray, then copy all at once.
- * Matches the reference image: [ 📌  🥶😰😃😆ℹ️...   ✕  ( copy ) ]
- *
- * Can be controlled via props OR self-manages from localStorage with real-time sync.
+ * The sticky "Copy Bar": characters clicked anywhere on the page collect here, persisted in
+ * localStorage, and can be copied together as one string.
  */
-export function EmojiTray({
-  items: propItems,
-  onRemove: propOnRemove,
-  onClear: propOnClear,
-  className,
-}: {
-  items?: TrayItem[];
-  onRemove?: (index: number) => void;
-  onClear?: () => void;
-  className?: string;
-} = {}) {
-  const [internalItems, setInternalItems] = useState<TrayItem[]>([]);
-  const [mounted, setMounted] = useState(false);
+export function EmojiTray({ className }: { className?: string }) {
+  const [items, setItems] = useState<TrayItem[]>([]);
   const [copied, setCopied] = useState(false);
   const queueRef = useRef<HTMLDivElement>(null);
 
-  // Sync with localStorage on client mount & listen for real-time updates
+  // localStorage is only readable after mount, so the server render always shows an empty tray.
   useEffect(() => {
-    setMounted(true);
-    setInternalItems(getTrayItems());
+    setItems(getTrayItems());
 
     const handleTrayUpdate = (e: Event) => {
-      const customEvent = e as CustomEvent<TrayItem[]>;
-      if (customEvent.detail) {
-        setInternalItems(customEvent.detail);
-      } else {
-        setInternalItems(getTrayItems());
-      }
+      setItems((e as CustomEvent<TrayItem[]>).detail ?? getTrayItems());
     };
 
-    window.addEventListener("copypaste:tray-updated", handleTrayUpdate);
-    return () => {
-      window.removeEventListener("copypaste:tray-updated", handleTrayUpdate);
-    };
+    window.addEventListener(TRAY_UPDATED_EVENT, handleTrayUpdate);
+    return () => window.removeEventListener(TRAY_UPDATED_EVENT, handleTrayUpdate);
   }, []);
 
-  // Use props if explicitly controlled, otherwise use synchronized internal state
-  const items = propItems !== undefined ? propItems : (mounted ? internalItems : []);
-
-  // Auto-scroll queue when new items are added so the latest emoji is always fully visible
+  // Keep the newest item in view.
   useEffect(() => {
-    if (queueRef.current && items.length > 0) {
-      queueRef.current.scrollTo({
-        left: queueRef.current.scrollWidth,
-        behavior: "smooth",
-      });
-    }
+    if (items.length === 0) return;
+    queueRef.current?.scrollTo({
+      left: queueRef.current.scrollWidth,
+      behavior: "smooth",
+    });
   }, [items.length]);
 
-  const handleRemove = useCallback(
-    (index: number) => {
-      if (propOnRemove) {
-        propOnRemove(index);
-      } else {
-        const updated = removeTrayItem(index);
-        setInternalItems([...updated]);
-      }
-    },
-    [propOnRemove]
-  );
-
-  const handleClear = useCallback(() => {
-    if (propOnClear) {
-      propOnClear();
-    } else {
-      clearStorageTray();
-      setInternalItems([]);
-    }
-  }, [propOnClear]);
-
-  const handleCopyAll = useCallback(async () => {
+  async function handleCopyAll() {
     if (items.length === 0) return;
-    const text = items.map((i) => i.character).join("");
-    const success = await copyToClipboard(text);
-    if (success) {
+    const copiedToClipboard = await copyToClipboard(items.map((i) => i.character).join(""));
+    if (copiedToClipboard) {
       setCopied(true);
-      setTimeout(() => {
-        setCopied(false);
-      }, 1500);
+      setTimeout(() => setCopied(false), 1500);
     }
-  }, [items]);
+  }
 
   return (
     <div
@@ -112,7 +62,6 @@ export function EmojiTray({
           items.length > 0 && "ring-1 ring-black/5"
         )}
       >
-        {/* Pin Icon — #FFDE34 yellow circle background */}
         <div
           className="flex-shrink-0 w-[52px] h-[52px] -ml-[1px] rounded-full flex items-center justify-center cursor-default shadow-sm"
           style={{ backgroundColor: "#FFDE34" }}
@@ -121,7 +70,6 @@ export function EmojiTray({
           <Pin size={20} className="rotate-45 text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.2)]" />
         </div>
 
-        {/* Selected Emojis Queue */}
         <div
           ref={queueRef}
           className="flex-1 h-full flex items-center gap-1 overflow-x-auto scrollbar-none px-3 min-w-0"
@@ -138,7 +86,7 @@ export function EmojiTray({
                 <button
                   key={`${item.id}-${index}`}
                   className="h-10 min-w-[36px] px-0.5 flex items-center justify-center rounded-lg hover:bg-black/5 dark:hover:bg-white/10 hover:scale-110 active:scale-95 transition-all duration-100 cursor-pointer emoji-char flex-shrink-0"
-                  onClick={() => handleRemove(index)}
+                  onClick={() => removeTrayItem(index)}
                   title={`Click to remove ${item.character}`}
                   type="button"
                 >
@@ -167,10 +115,9 @@ export function EmojiTray({
           )}
         </div>
 
-        {/* Clear Tray (×) Button */}
         {items.length > 0 && (
           <button
-            onClick={handleClear}
+            onClick={clearTray}
             className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10 transition-colors mr-1 cursor-pointer"
             title="Clear all"
             type="button"
@@ -180,7 +127,6 @@ export function EmojiTray({
           </button>
         )}
 
-        {/* Copy Button — rounded green pill matching reference */}
         <button
           onClick={handleCopyAll}
           disabled={items.length === 0}

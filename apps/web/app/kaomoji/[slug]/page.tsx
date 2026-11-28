@@ -7,15 +7,14 @@ import { StaticCharacterGrid } from "@/components/StaticCharacterGrid";
 import { SearchAndTrayBar } from "@/components/SearchAndTrayBar";
 import { AdSlot } from "@/components/AdSlot";
 import { CategoryIcon } from "@/components/CategoryIcon";
+import { SITE_URL } from "@/lib/site";
 
-// Generate static params for all 8 kaomoji categories
 export async function generateStaticParams() {
   return kaomojiCategories.map((cat) => ({ slug: cat.slug }));
 }
 
 export const dynamicParams = false;
 
-// Generate metadata per category
 export async function generateMetadata({
   params,
 }: {
@@ -41,7 +40,7 @@ export async function generateMetadata({
       title,
       description,
       type: "website",
-      url: `https://emogilol.vercel.app/kaomoji/${slug}`,
+      url: `${SITE_URL}/kaomoji/${slug}`,
     },
     twitter: {
       card: "summary",
@@ -49,7 +48,7 @@ export async function generateMetadata({
       description,
     },
     alternates: {
-      canonical: `https://emogilol.vercel.app/kaomoji/${slug}`,
+      canonical: `${SITE_URL}/kaomoji/${slug}`,
     },
   };
 }
@@ -65,15 +64,15 @@ export default async function KaomojiCategoryPage({
 
   const categoryItems = kaomoji.filter((k) => k.category === slug);
   const relatedCategories = kaomojiCategories.filter((c) => c.slug !== slug).slice(0, 4);
-  const pageUrl = `https://emogilol.vercel.app/kaomoji/${slug}`;
+  const pageUrl = `${SITE_URL}/kaomoji/${slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: "https://emogilol.vercel.app/" },
-          { "@type": "ListItem", position: 2, name: "Kaomoji", item: "https://emogilol.vercel.app/kaomoji" },
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Kaomoji", item: `${SITE_URL}/kaomoji` },
           { "@type": "ListItem", position: 3, name: category.name },
         ],
       },
@@ -97,10 +96,8 @@ export default async function KaomojiCategoryPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Search & Copy Bar (EmojiTray) */}
       <SearchAndTrayBar />
 
-      {/* Breadcrumbs */}
       <nav
         aria-label="Breadcrumb"
         className="flex items-center gap-1.5 text-xs text-muted-foreground mt-5 mb-6"
@@ -116,7 +113,6 @@ export default async function KaomojiCategoryPage({
         <span className="text-foreground font-medium">{category.name}</span>
       </nav>
 
-      {/* Page Header */}
       <div className="flex items-center gap-3.5 mb-2">
         <CategoryIcon
           slug={category.slug}
@@ -133,19 +129,16 @@ export default async function KaomojiCategoryPage({
         Kaomoji are text-based Japanese emoticons that work well in chats, profiles, captions, and notes. Copy a favorite below and keep the punctuation exactly as shown for the intended expression.
       </p>
 
-      {/* Server-Rendered Static Grid — 100% pre-rendered HTML */}
       <StaticCharacterGrid
         items={categoryItems}
         gridId={`kaomoji-${category.slug}-grid`}
-        isKaomoji={true}
+        isKaomoji
       />
 
-      {/* Ad Slot */}
       <div className="mt-8">
         <AdSlot type="banner" />
       </div>
 
-      {/* Related Categories */}
       <section className="mt-10">
         <h2 className="text-lg font-semibold mb-4">Other Kaomoji Categories</h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -169,7 +162,6 @@ export default async function KaomojiCategoryPage({
         </div>
       </section>
 
-      {/* Kaomoji list table for SEO */}
       <section className="mt-10">
         <h2 className="text-lg font-semibold mb-4">All {category.name} Text Emoticons</h2>
         <div className="overflow-x-auto">

@@ -12,7 +12,6 @@ export default async function OpenGraphImage({
 }) {
   const { slug } = await params;
 
-  // Shared logo block used in both variants
   const Logo = (
     <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
       <div
@@ -49,7 +48,6 @@ export default async function OpenGraphImage({
     fontFamily: "sans-serif",
   };
 
-  // 1. Symbol category page OG image
   const category = symbolCategories.find((c) => c.slug === slug);
   if (category) {
     const categorySymbols = symbols.filter((s) => s.category === slug);
@@ -88,7 +86,6 @@ export default async function OpenGraphImage({
     );
   }
 
-  // 2. Individual symbol detail OG image
   const symbol = symbols.find((s) => s.slug === slug);
   const char = symbol?.character || "∑";
   const name = symbol?.name || slug;

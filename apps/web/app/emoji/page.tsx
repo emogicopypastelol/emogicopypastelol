@@ -5,6 +5,7 @@ import { emojiCategories } from "@repo/data";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { getEmojiByCategory } from "@/lib/data";
 import { AdSlot } from "@/components/AdSlot";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Emoji Copy and Paste ❤️ 😀 🔥 — All Emoji Categories",
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
     description:
       "Browse and copy all emoji organized by category. Smileys, hearts, animals, food, travel, activities, objects, symbols and flags.",
     type: "website",
-    url: "https://emogilol.vercel.app/emoji",
+    url: `${SITE_URL}/emoji`,
   },
   twitter: {
     card: "summary_large_image",
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
       "Browse and copy all emoji organized by category. Smileys, hearts, animals, food, travel, activities, objects, symbols and flags.",
   },
   alternates: {
-    canonical: "https://emogilol.vercel.app/emoji",
+    canonical: `${SITE_URL}/emoji`,
   },
 };
 
@@ -44,7 +45,7 @@ export default function EmojiPage() {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: "https://emogilol.vercel.app/" },
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
           { "@type": "ListItem", position: 2, name: "Emoji" },
         ],
       },
@@ -56,7 +57,7 @@ export default function EmojiPage() {
           "@type": "ListItem",
           position: index + 1,
           name: cat.name,
-          url: `https://emogilol.vercel.app/emoji/${cat.slug}`,
+          url: `${SITE_URL}/emoji/${cat.slug}`,
         })),
       },
     ],
@@ -68,7 +69,6 @@ export default function EmojiPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Breadcrumbs */}
       <nav
         aria-label="Breadcrumb"
         className="flex items-center gap-1.5 text-xs text-muted-foreground mb-6"
@@ -87,7 +87,6 @@ export default function EmojiPage() {
         Browse all emoji organized by category. Select a category below to view and copy all its emoji, or search for any emoji above.
       </p>
 
-      {/* Category Cards with Preview Emojis */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {categoriesWithPreview.map((cat) => (
           <Link
@@ -119,7 +118,6 @@ export default function EmojiPage() {
               </div>
             </div>
 
-            {/* Preview characters rendered as static HTML */}
             <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-border/50 text-xl emoji-char">
               {cat.preview.map((item) => (
                 <span key={item.id} title={item.name}>
@@ -136,12 +134,10 @@ export default function EmojiPage() {
         ))}
       </div>
 
-      {/* Ad slot */}
       <div className="mt-8">
         <AdSlot type="banner" />
       </div>
 
-      {/* SEO Content */}
       <section className="mt-12 text-sm text-muted-foreground leading-relaxed space-y-3">
         <h2 className="text-base font-semibold text-foreground">
           About Unicode Emoji
