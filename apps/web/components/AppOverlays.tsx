@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Copy, X } from "lucide-react";
 import type { TrayItem } from "@repo/types";
-import { copyText, TOAST_EVENT, type ToastDetail } from "@/lib/copyActions";
+import { copyCombo, TOAST_EVENT, type ToastDetail } from "@/lib/copyActions";
 import {
   clearCombo,
   COMBO_MODE_EVENT,
@@ -123,9 +123,13 @@ function ComboBar() {
           type="button"
           className="combo-bar__copy"
           disabled={items.length === 0}
-          onClick={() => copyText(items.map((i) => i.character).join(""))}
+          onClick={() => copyCombo(items)}
+          aria-label={`Copy all ${items.length} emoji`}
+          title="Copy everything in the tray"
         >
-          Copy all
+          <Copy size={17} aria-hidden="true" />
+          Copy
+          {items.length > 0 && <span className="combo-bar__count">{items.length}</span>}
         </button>
       </div>
     </div>

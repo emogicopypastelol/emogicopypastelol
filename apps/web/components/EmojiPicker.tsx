@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
 } from "react";
@@ -64,6 +65,10 @@ type SearchFn = (items: CharacterItem[], query: string, limit?: number) => Searc
 const RECENT_SLUG = "recent";
 const MAX_RESULTS = 120;
 const EAGER_IMAGES = 24;
+/** Must match the `gap` of .character-grid in globals.css. */
+const GRID_GAP_PX = 2;
+/** Tiles added per idle slot while the remaining categories stream in. */
+const FILL_CHUNK = 80;
 
 const NAV: { slug: string; label: string; icon: LucideIcon }[] = [
   { slug: RECENT_SLUG, label: "Recent", icon: Clock },
@@ -139,9 +144,11 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
     };
   }, []);
 
-  // Fill the remaining categories without one long main-thread task.
+  // Fill the remaining categories without one long main-thread task. Big categories go in
+  // chunks: laying out hundreds of first-seen emoji glyphs in one frame costs ~1ms each.
   useEffect(() => {
     let cancelled = false;
+    const pending = new Set(initialSections.filter((s) => s.items.length === 0).map((s) => s.slug));
     loadEmojiIndex().then(async (all) => {
       const byCategory = new Map<string, GridItem[]>();
       for (const item of all) {
@@ -150,9 +157,14 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
         byCategory.set(item.category, list);
       }
       for (const [slug, items] of byCategory) {
-        await nextIdle();
-        if (cancelled) return;
-        setSections((prev) => prev.map((s) => (s.slug === slug && s.items.length === 0 ? { ...s, items } : s)));
+        if (!pending.has(slug)) continue;
+        for (let end = FILL_CHUNK; ; end += FILL_CHUNK) {
+          await nextIdle();
+          if (cancelled) return;
+          const slice = end >= items.length ? items : items.slice(0, end);
+          setSections((prev) => prev.map((s) => (s.slug === slug ? { ...s, items: slice } : s)));
+          if (slice === items) break;
+        }
       }
       if (!cancelled) setAllLoaded(true);
     });
@@ -216,20 +228,36 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
     const root = rootRef.current;
     if (!root) return;
     const current = root.querySelector<HTMLElement>('button[data-char][tabindex="0"]');
-    if (current && current.getClientRects().length > 0) return;
+    if (current && isShown(current)) return;
     current?.setAttribute("tabindex", "-1");
     visibleGrids(root)[0]?.querySelector("button[data-char]")?.setAttribute("tabindex", "0");
   }, [sections, recent, searching, deferredQuery, searchEngine]);
 
-  // Sections and focused tiles scroll to just below the sticky toolbar.
+  // Sections and focused tiles scroll to just below the sticky toolbar. Also measures the grid so
+  // CSS can size sections that haven't rendered yet (see .picker-section--sized).
   useEffect(() => {
     const root = rootRef.current;
     const toolbar = toolbarRef.current;
     if (!root || !toolbar) return;
     const observer = new ResizeObserver(() => {
-      root.style.setProperty("--picker-sticky-offset", `${toolbar.offsetHeight + 8}px`);
+      // Read everything first, then write, so this costs at most one layout.
+      const sticky = toolbar.offsetHeight + 8;
+      const grid = root.querySelector<HTMLElement>(".picker-section--sized .character-grid");
+      const cell = grid?.querySelector<HTMLElement>("button[data-char]");
+      const section = grid?.closest<HTMLElement>(".picker-section");
+      const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length : 0;
+      const row = cell ? cell.offsetHeight + GRID_GAP_PX : 0;
+      const chrome = section && grid ? section.offsetHeight - grid.offsetHeight : 0;
+
+      root.style.setProperty("--picker-sticky-offset", `${sticky}px`);
+      if (cols > 0 && row > GRID_GAP_PX) {
+        root.style.setProperty("--picker-cols", String(cols));
+        root.style.setProperty("--picker-row", `${row}px`);
+        root.style.setProperty("--picker-section-chrome", `${chrome}px`);
+      }
     });
     observer.observe(toolbar);
+    observer.observe(root);
     return () => observer.disconnect();
   }, []);
 
@@ -362,7 +390,8 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
               autoComplete="off"
               spellCheck={false}
               aria-label="Search emoji"
-              aria-controls="emoji-picker-results"
+              // The results element only exists while searching; an IDREF to nothing is invalid ARIA.
+              aria-controls={searching ? "emoji-picker-results" : undefined}
             />
             {query ? (
               <button
@@ -393,6 +422,8 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
               className="picker-nav__item"
               aria-current={!searching && activeSlug === slug ? "true" : undefined}
               title={label}
+              // "Symbols" here is the emoji category; the navbar's "Symbols" is a different page.
+              aria-label={`${label} emoji`}
               onClick={(e) => onNavClick(e, slug)}
             >
               <Icon size={19} aria-hidden="true" />
@@ -470,7 +501,13 @@ const CategorySection = memo(function CategorySection({
 }) {
   const headingId = `emoji-heading-${section.slug}`;
   return (
-    <section id={sectionId(section.slug)} data-section={section.slug} className="picker-section" aria-labelledby={headingId}>
+    <section
+      id={sectionId(section.slug)}
+      data-section={section.slug}
+      className="picker-section picker-section--sized"
+      style={{ "--count": section.count } as CSSProperties}
+      aria-labelledby={headingId}
+    >
       <div className="picker-section__header">
         <h2 id={headingId}>{section.name}</h2>
         <Link href={`/emoji/${section.slug}`} className="picker-section__action">
@@ -480,7 +517,7 @@ const CategorySection = memo(function CategorySection({
       {section.items.length > 0 ? (
         <EmojiGrid items={section.items} skinTone={skinTone} eagerImages={eagerImages} roving />
       ) : (
-        <p className="picker-status">
+        <p className={failed ? "picker-status" : "picker-status picker-status--loading"}>
           {failed ? (
             <>
               Couldn&apos;t load this category. <Link href={`/emoji/${section.slug}`}>Open it on its own page</Link>.
@@ -566,8 +603,15 @@ function PreviewStrip({ register }: { register: (setter: (preview: Preview | nul
   );
 }
 
+/**
+ * Whether an element is rendered (not under display:none / [hidden]). checkVisibility only needs
+ * style, so unlike getClientRects it doesn't force a layout of the whole picker.
+ */
+const isShown = (el: HTMLElement) =>
+  typeof el.checkVisibility === "function" ? el.checkVisibility() : el.getClientRects().length > 0;
+
 function visibleGrids(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>("[data-emoji-grid]")].filter((g) => g.getClientRects().length > 0);
+  return [...root.querySelectorAll<HTMLElement>("[data-emoji-grid]")].filter(isShown);
 }
 
 function columnCount(grid: HTMLElement): number {

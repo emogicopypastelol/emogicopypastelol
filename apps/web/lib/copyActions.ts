@@ -1,5 +1,7 @@
 import { copyToClipboard } from "@/lib/clipboard";
-import { addComboItem, isComboMode, recordRecent } from "@/lib/storage";
+import type { TrayItem } from "@repo/types";
+import { addComboItem, getComboItems, isComboMode, recordRecent } from "@/lib/storage";
+import { isOverlayTile, pulseTile } from "@/lib/tileHighlight";
 
 export const TOAST_EVENT = "copypaste:toast";
 
@@ -28,9 +30,21 @@ export async function copyText(text: string) {
   else showToast("Couldn't access the clipboard", "error");
 }
 
+/** Copies every character collected in the combo tray as one string. */
+export async function copyCombo(items: TrayItem[]) {
+  if (items.length === 0) return;
+  if (await copyToClipboard(items.map((i) => i.character).join(""))) {
+    showToast(items.length === 1 ? `Copied ${items[0]!.character}` : `Copied all ${items.length} emoji`);
+  } else {
+    showToast("Couldn't access the clipboard", "error");
+  }
+}
+
+// Collecting doesn't touch the clipboard, so the toast points at the tray's Copy button.
 export function collectCharacter(character: string, id: string) {
   addComboItem({ character, id });
-  showToast(`Added ${character} to combo`);
+  const count = getComboItems().length;
+  showToast(`Added ${character} · ${count} in tray, tap Copy to copy all`);
 }
 
 const PULSE_MS = 600;
@@ -50,6 +64,13 @@ export function activateCharacterButton(button: HTMLElement, { collect = false }
 
   if (collect || isComboMode()) collectCharacter(character, id);
   else copyCharacter(character, id);
+
+  // Emoji tiles pulse on a shared overlay: repainting the tile itself re-rasters the glyphs
+  // around it, which is very slow for color emoji fonts (see lib/tileHighlight).
+  if (isOverlayTile(button)) {
+    pulseTile(button);
+    return;
+  }
 
   // Web Animations restart cleanly on repeat clicks without forcing a synchronous page layout.
   if (typeof button.animate === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

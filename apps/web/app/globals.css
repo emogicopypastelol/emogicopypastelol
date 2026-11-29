@@ -302,6 +302,23 @@ html[data-combo-open] body {
   scroll-margin-top: var(--picker-sticky-offset, 120px);
 }
 
+/* ~1,900 tiles: offscreen categories skip style, layout and paint until they near the viewport.
+   Their height is estimated from the emoji count and the grid EmojiPicker measures
+   (--picker-cols/-row/-section-chrome); `auto` then remembers the real height once rendered. */
+.picker-section--sized {
+  --section-h: calc(
+    round(up, var(--count, 100) / var(--picker-cols, 20), 1) * var(--picker-row, 54px) +
+      var(--picker-section-chrome, 40px)
+  );
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--section-h);
+}
+
+/* Reserve the category's height while it loads, so filling it in doesn't move anything below. */
+.picker-status--loading {
+  min-height: calc(var(--section-h) - var(--picker-section-chrome, 40px));
+}
+
 .picker-section__header {
   display: flex;
   align-items: baseline;
@@ -692,7 +709,6 @@ html:not([data-has-recent]) #emoji-section-recent {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   position: relative;
-  transition: background-color 0.12s ease, transform 0.08s ease;
 }
 
 @media (min-width: 640px) {
@@ -701,17 +717,50 @@ html:not([data-has-recent]) #emoji-section-recent {
   }
 }
 
-/* Tint instead of scaling: a growing tile overlaps its neighbours and makes the grid feel jumpy. */
-.character-cell:hover {
+/* Tile feedback (hover tint, keyboard focus ring, copy pulse) is drawn on two shared overlays,
+   .tile-highlight and .tile-pulse (lib/tileHighlight.ts). Painting on a tile itself makes Chrome
+   re-raster the color-emoji glyphs around it, which cost 0.3–1.5 s per click. The :hover tint
+   below is only a fallback until the grid's script attaches. */
+html:not([data-tile-overlay]) .character-cell:hover {
   background-color: var(--color-muted);
-}
-
-.character-cell:active {
-  transform: scale(0.92);
 }
 
 .character-cell:focus-visible {
   outline-offset: -2px;
+}
+
+html[data-tile-overlay] .character-cell:focus-visible {
+  outline: none;
+}
+
+.tile-highlight,
+.tile-pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  border-radius: var(--radius-md);
+  pointer-events: none;
+  opacity: 0;
+  will-change: translate, scale, opacity;
+}
+
+/* Sits over the glyph, so it's a light translucent tint rather than an opaque background. */
+.tile-highlight {
+  background: color-mix(in srgb, var(--color-foreground) 7%, transparent);
+}
+
+.tile-highlight.is-visible {
+  opacity: 1;
+}
+
+.tile-highlight--focus {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
+.tile-pulse {
+  box-shadow: inset 0 0 0 2px #10b981, 0 0 0 3px rgba(16, 185, 129, 0.35);
 }
 
 .flag-emoji-img {
@@ -911,10 +960,26 @@ html[data-combo-open] .toast-region {
 }
 
 .combo-bar__copy {
-  padding: 0 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.875rem 0 0.75rem;
   border: 0;
   background: var(--color-primary);
   color: var(--color-primary-foreground);
+  box-shadow: var(--shadow-lg);
+}
+
+.combo-bar__count {
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.25);
+  font-size: 0.75rem;
+  line-height: 1.375rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .combo-bar__copy:hover {

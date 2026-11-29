@@ -1,4 +1,5 @@
 import { activateCharacterButton } from "@/lib/copyActions";
+import { ensureOverlays, hideTileFocus, hideTileHover, isOverlayTile, showTileFocus, showTileHover } from "@/lib/tileHighlight";
 
 const LONG_PRESS_MS = 450;
 const LONG_PRESS_SLOP_PX = 10;
@@ -64,7 +65,30 @@ export function attachGridInteractions(container: HTMLElement): () => void {
     if (suppressClick && findTile(e.target)) e.preventDefault();
   };
 
+  // Hover and keyboard-focus feedback go on a shared overlay instead of tile :hover styles,
+  // so moving across the grid never repaints (and re-rasters) the emoji glyphs.
+  const onPointerOver = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return;
+    const tile = findTile(e.target);
+    if (tile && isOverlayTile(tile)) showTileHover(tile);
+    else hideTileHover();
+  };
+  const onPointerLeave = () => hideTileHover();
+  const onFocusIn = (e: FocusEvent) => {
+    const tile = findTile(e.target);
+    if (tile && isOverlayTile(tile) && tile.matches(":focus-visible")) showTileFocus(tile);
+  };
+  const onFocusOut = (e: FocusEvent) => {
+    const tile = findTile(e.target);
+    if (tile && isOverlayTile(tile)) hideTileFocus(tile);
+  };
+
+  ensureOverlays();
   container.addEventListener("click", onClick);
+  container.addEventListener("pointerover", onPointerOver);
+  container.addEventListener("pointerleave", onPointerLeave);
+  container.addEventListener("focusin", onFocusIn);
+  container.addEventListener("focusout", onFocusOut);
   container.addEventListener("keydown", onKeyDown);
   container.addEventListener("pointerdown", onPointerDown);
   container.addEventListener("pointermove", onPointerMove);
@@ -74,7 +98,13 @@ export function attachGridInteractions(container: HTMLElement): () => void {
 
   return () => {
     cancelPress();
+    hideTileHover();
+    hideTileFocus();
     container.removeEventListener("click", onClick);
+    container.removeEventListener("pointerover", onPointerOver);
+    container.removeEventListener("pointerleave", onPointerLeave);
+    container.removeEventListener("focusin", onFocusIn);
+    container.removeEventListener("focusout", onFocusOut);
     container.removeEventListener("keydown", onKeyDown);
     container.removeEventListener("pointerdown", onPointerDown);
     container.removeEventListener("pointermove", onPointerMove);
