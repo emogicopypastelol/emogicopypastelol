@@ -1,6 +1,6 @@
 import { copyToClipboard } from "@/lib/clipboard";
 import type { TrayItem } from "@repo/types";
-import { addComboItem, getComboItems, isComboMode, recordRecent } from "@/lib/storage";
+import { recordRecent } from "@/lib/storage";
 import { isOverlayTile, pulseTile } from "@/lib/tileHighlight";
 
 export const TOAST_EVENT = "copypaste:toast";
@@ -30,7 +30,7 @@ export async function copyText(text: string) {
   else showToast("Couldn't access the clipboard", "error");
 }
 
-/** Copies a list of characters (the combo tray, "Recently copied") as one string, in order. */
+/** Copies a list of characters ("Recently copied") as one string, in order. */
 export async function copyAll(items: TrayItem[]) {
   if (items.length === 0) return;
   if (await copyToClipboard(items.map((i) => i.character).join(""))) {
@@ -40,13 +40,6 @@ export async function copyAll(items: TrayItem[]) {
   }
 }
 
-// Collecting doesn't touch the clipboard, so the toast points at the tray's Copy button.
-export function collectCharacter(character: string, id: string) {
-  addComboItem({ character, id });
-  const count = getComboItems().length;
-  showToast(`Added ${character} · ${count} in tray, tap Copy to copy all`);
-}
-
 const PULSE_MS = 600;
 const PULSE_KEYFRAMES: Keyframe[] = [
   { boxShadow: "0 0 0 0 rgba(16, 185, 129, 0.55), inset 0 0 0 2px #10b981" },
@@ -54,16 +47,15 @@ const PULSE_KEYFRAMES: Keyframe[] = [
 ];
 
 /**
- * Shared click behaviour for every emoji grid: copy, or collect into the combo when combo mode
- * is on or Shift is held. The tile gets a short ring pulse; nothing moves or resizes.
+ * Shared click behaviour for every emoji grid: copy the character.
+ * The tile gets a short ring pulse; nothing moves or resizes.
  */
-export function activateCharacterButton(button: HTMLElement, { collect = false } = {}) {
+export function activateCharacterButton(button: HTMLElement) {
   const character = button.dataset.char;
   if (!character) return;
   const id = button.dataset.id || character;
 
-  if (collect || isComboMode()) collectCharacter(character, id);
-  else copyCharacter(character, id);
+  copyCharacter(character, id);
 
   // Emoji tiles pulse on a shared overlay: repainting the tile itself re-rasters the glyphs
   // around it, which is very slow for color emoji fonts (see lib/tileHighlight).

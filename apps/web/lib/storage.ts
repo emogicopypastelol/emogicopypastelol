@@ -1,12 +1,9 @@
 import type { TrayItem } from "@repo/types";
 
 const STORAGE_PREFIX = "copypaste:";
-const MAX_COMBO_ITEMS = 200;
 export const RECENT_LIMIT = 24;
 
-export const COMBO_UPDATED_EVENT = "copypaste:combo-updated";
 export const RECENT_UPDATED_EVENT = "copypaste:recent-updated";
-export const COMBO_MODE_EVENT = "copypaste:combo-mode";
 export const SKIN_TONE_EVENT = "copypaste:skin-tone";
 
 let storageAvailable: boolean | null = null;
@@ -56,39 +53,6 @@ export function onStorageEvent<T>(event: string, handler: (detail: T) => void): 
   const listener = (e: Event) => handler((e as CustomEvent<T>).detail);
   window.addEventListener(event, listener);
   return () => window.removeEventListener(event, listener);
-}
-
-// Combo: characters the user is collecting to copy together.
-
-export function getComboItems(): TrayItem[] {
-  return getItem<TrayItem[]>("combo", []);
-}
-
-function setComboItems(items: TrayItem[]): void {
-  const capped = items.slice(0, MAX_COMBO_ITEMS);
-  setItem("combo", capped);
-  emit(COMBO_UPDATED_EVENT, capped);
-}
-
-export function addComboItem(item: TrayItem): void {
-  setComboItems([...getComboItems(), item]);
-}
-
-export function removeComboItem(index: number): void {
-  setComboItems(getComboItems().filter((_, i) => i !== index));
-}
-
-export function clearCombo(): void {
-  setComboItems([]);
-}
-
-export function isComboMode(): boolean {
-  return getItem("comboMode", false);
-}
-
-export function setComboMode(enabled: boolean): void {
-  setItem("comboMode", enabled);
-  emit(COMBO_MODE_EVENT, enabled);
 }
 
 // Recently copied, newest first.

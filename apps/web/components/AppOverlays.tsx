@@ -1,29 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Copy, X } from "lucide-react";
-import type { TrayItem } from "@repo/types";
-import { copyAll, TOAST_EVENT, type ToastDetail } from "@/lib/copyActions";
-import {
-  clearCombo,
-  COMBO_MODE_EVENT,
-  COMBO_UPDATED_EVENT,
-  getComboItems,
-  isComboMode,
-  onStorageEvent,
-  removeComboItem,
-  setComboMode,
-} from "@/lib/storage";
-import { EmojiGlyph } from "./EmojiGlyph";
+import { useEffect, useState } from "react";
+import { TOAST_EVENT, type ToastDetail } from "@/lib/copyActions";
+import { onStorageEvent } from "@/lib/storage";
 
 const TOAST_MS = 1600;
 
-/** Site-wide client UI: copy toast, combo bar and the Twemoji load-failure fallback. */
+/** Site-wide client UI: copy toast and the Twemoji load-failure fallback. */
 export function AppOverlays() {
   useTwemojiFallback();
   return (
     <>
-      <ComboBar />
       <Toaster />
     </>
   );
@@ -53,85 +40,6 @@ function Toaster() {
           {toast.message}
         </div>
       )}
-    </div>
-  );
-}
-
-function ComboBar() {
-  const [items, setItems] = useState<TrayItem[]>([]);
-  const [comboMode, setMode] = useState(false);
-  const queueRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setItems(getComboItems());
-    setMode(isComboMode());
-    const offItems = onStorageEvent<TrayItem[]>(COMBO_UPDATED_EVENT, setItems);
-    const offMode = onStorageEvent<boolean>(COMBO_MODE_EVENT, setMode);
-    return () => {
-      offItems();
-      offMode();
-    };
-  }, []);
-
-  const visible = items.length > 0 || comboMode;
-
-  // Lets CSS reserve space at the bottom of the page and lift the toast above the bar.
-  useEffect(() => {
-    document.documentElement.toggleAttribute("data-combo-open", visible);
-  }, [visible]);
-
-  useEffect(() => {
-    queueRef.current?.scrollTo({ left: queueRef.current.scrollWidth, behavior: "smooth" });
-  }, [items.length]);
-
-  if (!visible) return null;
-
-  return (
-    <div className="combo-bar" role="region" aria-label="Combo">
-      <div className="combo-bar__inner">
-        <div ref={queueRef} className="combo-bar__items">
-          {items.length === 0 ? (
-            <span className="combo-bar__hint">Combo on: click emoji to collect them</span>
-          ) : (
-            items.map((item, index) => (
-              <button
-                key={`${item.id}-${index}`}
-                type="button"
-                className="combo-bar__item emoji-char"
-                data-char={item.character}
-                onClick={() => removeComboItem(index)}
-                title={`Remove ${item.character}`}
-                aria-label={`Remove ${item.character}`}
-              >
-                <EmojiGlyph character={item.character} name={item.character} />
-              </button>
-            ))
-          )}
-        </div>
-
-        {items.length > 0 && (
-          <button type="button" className="combo-bar__icon" onClick={clearCombo} aria-label="Clear combo" title="Clear">
-            <X size={18} />
-          </button>
-        )}
-        {comboMode && (
-          <button type="button" className="combo-bar__done" onClick={() => setComboMode(false)}>
-            Done
-          </button>
-        )}
-        <button
-          type="button"
-          className="combo-bar__copy"
-          disabled={items.length === 0}
-          onClick={() => copyAll(items)}
-          aria-label={`Copy all ${items.length} emoji`}
-          title="Copy everything in the tray"
-        >
-          <Copy size={17} aria-hidden="true" />
-          Copy
-          {items.length > 0 && <span className="combo-bar__count">{items.length}</span>}
-        </button>
-      </div>
     </div>
   );
 }

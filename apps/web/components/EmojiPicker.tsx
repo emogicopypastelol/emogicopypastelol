@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import {
   Clock,
+  Copy,
   Flag,
   Gamepad2,
   Hand,
@@ -25,6 +26,7 @@ import {
   Search,
   Shapes,
   Smile,
+  Trash2,
   Utensils,
   X,
   type LucideIcon,
@@ -45,7 +47,6 @@ import {
   SKIN_TONE_EVENT,
 } from "@/lib/storage";
 import { useSearchShortcut } from "@/lib/useSearchShortcut";
-import { ComboToggle } from "./ComboToggle";
 import { EmojiGlyph } from "./EmojiGlyph";
 import { EmojiGrid, type GridItem } from "./EmojiGrid";
 import { SkinTonePicker } from "./SkinTonePicker";
@@ -196,7 +197,7 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
     };
   }, []);
 
-  // One set of listeners for copy, combo, preview and arrow-key navigation across every grid.
+  // One set of listeners for copy, preview and arrow-key navigation across every grid.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -375,7 +376,7 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
     } else if (e.key === "Enter" && searching) {
       // Enter copies the top result, so "fire⏎" is all it takes.
       const top = root.querySelector<HTMLElement>("#emoji-picker-results button[data-char]");
-      if (top) activateCharacterButton(top, { collect: e.shiftKey });
+      if (top) activateCharacterButton(top);
     }
   }
 
@@ -438,7 +439,6 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
             )}
           </div>
           <SkinTonePicker tone={skinTone} />
-          <ComboToggle />
         </div>
 
         <nav ref={navRef} className="picker-nav" aria-label="Emoji categories">
@@ -505,13 +505,21 @@ const RecentSection = memo(function RecentSection({ items }: { items: TrayItem[]
           <div className="picker-section__actions">
             <button
               type="button"
-              className="picker-section__action picker-section__action--primary"
+              className="picker-pill picker-pill--primary"
               onClick={() => copyAll(items)}
               title="Copy every recently copied emoji at once"
             >
+              <Copy size={14} strokeWidth={2.25} aria-hidden="true" />
               Copy all
+              <span className="picker-pill__count">{items.length}</span>
             </button>
-            <button type="button" className="picker-section__action" onClick={clearRecent}>
+            <button
+              type="button"
+              className="picker-pill picker-pill--danger"
+              onClick={clearRecent}
+              title="Clear recently copied"
+            >
+              <Trash2 size={14} strokeWidth={2.25} aria-hidden="true" />
               Clear
             </button>
           </div>
@@ -634,7 +642,7 @@ function PreviewStrip({ register }: { register: (setter: (preview: Preview | nul
         </>
       ) : (
         <span className="picker-preview__hint">
-          Click to copy · Shift-click to collect a combo · Arrow keys to move · <kbd>/</kbd> to search
+          Click to copy · Arrow keys to move · <kbd>/</kbd> to search
         </span>
       )}
     </div>

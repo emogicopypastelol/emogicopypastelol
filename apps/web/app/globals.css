@@ -104,11 +104,6 @@
   }
 }
 
-/* The combo bar is fixed to the bottom; keep the footer reachable above it. */
-html[data-combo-open] body {
-  padding-bottom: calc(76px + env(safe-area-inset-bottom));
-}
-
 :focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
@@ -321,7 +316,7 @@ html[data-combo-open] body {
 
 .picker-section__header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 0 0.25rem 0.375rem;
@@ -351,17 +346,72 @@ html[data-combo-open] body {
 
 .picker-section__actions {
   display: flex;
-  align-items: baseline;
-  gap: 0.875rem;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.picker-section__action--primary {
-  font-weight: 650;
-  color: var(--color-primary-hover);
+/* Recently copied: Copy all / Clear */
+.picker-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-background);
+  color: var(--color-muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease,
+    transform 0.1s ease;
 }
 
-.picker-section__action--primary:hover {
-  color: var(--color-primary);
+.picker-pill:hover {
+  color: var(--color-foreground);
+  border-color: var(--color-border-hover);
+}
+
+.picker-pill:active {
+  transform: scale(0.96);
+}
+
+.picker-pill--primary {
+  padding: 0 0.375rem 0 0.75rem;
+  border-color: transparent;
+  background: linear-gradient(135deg, #34d399 0%, var(--color-primary) 45%, #059669 100%);
+  color: var(--color-primary-foreground);
+  box-shadow: 0 1px 2px rgba(5, 150, 105, 0.25), 0 4px 12px -2px rgba(16, 185, 129, 0.45);
+}
+
+.picker-pill--primary:hover {
+  color: var(--color-primary-foreground);
+  border-color: transparent;
+  filter: brightness(1.06);
+  box-shadow: 0 1px 2px rgba(5, 150, 105, 0.3), 0 6px 16px -2px rgba(16, 185, 129, 0.55);
+}
+
+.picker-pill__count {
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.25);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.375rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.picker-pill--danger:hover {
+  color: var(--color-destructive);
+  border-color: color-mix(in srgb, var(--color-destructive) 35%, transparent);
+  background: color-mix(in srgb, var(--color-destructive) 8%, var(--color-background));
 }
 
 .picker-status,
@@ -413,7 +463,7 @@ html:not([data-has-recent]) #emoji-section-recent {
   scroll-margin-bottom: 88px;
 }
 
-/* ── Toolbar buttons (skin tone, combo) ─────────────────────── */
+/* ── Toolbar buttons (skin tone) ─────────────────────── */
 .tool-button {
   display: inline-flex;
   flex: 0 0 auto;
@@ -853,10 +903,6 @@ html[data-tile-overlay] .character-cell:focus-visible {
   pointer-events: none;
 }
 
-html[data-combo-open] .toast-region {
-  bottom: calc(88px + env(safe-area-inset-bottom));
-}
-
 .toast {
   padding: 0.5rem 0.9rem;
   border-radius: var(--radius-full);
@@ -883,128 +929,6 @@ html[data-combo-open] .toast-region {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-/* ── Combo bar ─────────────────────────────────────────────── */
-.combo-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 50;
-  padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
-  background: var(--color-background);
-  border-top: 1px solid var(--color-border);
-  animation: toast-in 0.16s ease-out;
-}
-
-.combo-bar__inner {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  max-width: 44rem;
-  margin: 0 auto;
-}
-
-.combo-bar__items {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  align-items: center;
-  gap: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.combo-bar__items::-webkit-scrollbar {
-  display: none;
-}
-
-.combo-bar__hint {
-  font-size: 0.8125rem;
-  color: var(--color-muted-foreground);
-  white-space: nowrap;
-}
-
-.combo-bar__item {
-  flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: none;
-  font-size: 1.625rem;
-  cursor: pointer;
-}
-
-.combo-bar__item:hover {
-  background: var(--color-muted);
-}
-
-.combo-bar__icon,
-.combo-bar__done,
-.combo-bar__copy {
-  flex: 0 0 auto;
-  height: 44px;
-  border-radius: var(--radius-lg);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.combo-bar__icon {
-  width: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  background: none;
-  color: var(--color-muted-foreground);
-}
-
-.combo-bar__icon:hover {
-  color: var(--color-foreground);
-  background: var(--color-muted);
-}
-
-.combo-bar__done {
-  padding: 0 0.875rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-background);
-  color: var(--color-foreground);
-}
-
-.combo-bar__copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0 0.875rem 0 0.75rem;
-  border: 0;
-  background: var(--color-primary);
-  color: var(--color-primary-foreground);
-  box-shadow: var(--shadow-lg);
-}
-
-.combo-bar__count {
-  min-width: 1.375rem;
-  height: 1.375rem;
-  padding: 0 0.375rem;
-  border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.25);
-  font-size: 0.75rem;
-  line-height: 1.375rem;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.combo-bar__copy:hover {
-  background: var(--color-primary-hover);
-}
-
-.combo-bar__copy:disabled {
-  background: var(--color-muted);
-  color: var(--color-muted-foreground);
-  cursor: not-allowed;
 }
 
 .twemoji-fallback {
@@ -1116,8 +1040,15 @@ html[data-combo-open] .toast-region {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .picker-pill {
+    transition: none;
+  }
+
+  .picker-pill:active {
+    transform: none;
+  }
+
   .toast,
-  .combo-bar,
   .animate-fade-in {
     animation: none;
   }
