@@ -349,6 +349,21 @@ html[data-combo-open] body {
   color: var(--color-foreground);
 }
 
+.picker-section__actions {
+  display: flex;
+  align-items: baseline;
+  gap: 0.875rem;
+}
+
+.picker-section__action--primary {
+  font-weight: 650;
+  color: var(--color-primary-hover);
+}
+
+.picker-section__action--primary:hover {
+  color: var(--color-primary);
+}
+
 .picker-status,
 .picker-recent-empty {
   padding: 0 0.25rem;

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Copy, X } from "lucide-react";
 import type { TrayItem } from "@repo/types";
-import { copyCombo, TOAST_EVENT, type ToastDetail } from "@/lib/copyActions";
+import { copyAll, TOAST_EVENT, type ToastDetail } from "@/lib/copyActions";
 import {
   clearCombo,
   COMBO_MODE_EVENT,
@@ -123,7 +123,7 @@ function ComboBar() {
           type="button"
           className="combo-bar__copy"
           disabled={items.length === 0}
-          onClick={() => copyCombo(items)}
+          onClick={() => copyAll(items)}
           aria-label={`Copy all ${items.length} emoji`}
           title="Copy everything in the tray"
         >
