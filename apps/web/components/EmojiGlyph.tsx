@@ -15,7 +15,7 @@ export function EmojiGlyph({
   if (!shouldRenderTwemoji(character, category)) return <span>{character}</span>;
 
   const isFlag = isFlagEmoji(character, category);
-  return (
+  const img = (
     <img
       src={getTwemojiUrl(character)}
       alt={name}
@@ -27,4 +27,11 @@ export function EmojiGlyph({
       draggable={false}
     />
   );
+  if (!eager) return img;
+
+  // React auto-adds <link rel="preload"> for every non-lazy <img>, and Next.js link prefetching
+  // carries those hints into whichever page did the prefetching (e.g. the home page receiving
+  // /emoji/flags' flags), where they go unused. React skips images inside <picture>; the <img>
+  // is still in the HTML, so it loads just as early.
+  return <picture className="emoji-img-wrap">{img}</picture>;
 }
