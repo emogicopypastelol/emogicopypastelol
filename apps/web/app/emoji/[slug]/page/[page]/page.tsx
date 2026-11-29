@@ -7,7 +7,7 @@ import {
   emojiCategoryPagePath,
 } from "@/lib/emojiPagination";
 import { CategoryView } from "../../CategoryView";
-import { SITE_URL } from "@/lib/site";
+import { pageMetadata } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -37,18 +37,11 @@ export async function generateMetadata({
   const totalPages = Math.ceil(items.length / EMOJI_CATEGORY_PAGE_SIZE);
   if (pageNumber > totalPages) return {};
 
-  const title = `${category.name} Emoji — Page ${pageNumber} — Copy and Paste`;
-  const description = `Browse page ${pageNumber} of ${totalPages} of ${category.name.toLowerCase()} emoji. ${category.description} Copy each character with one click.`;
-  const canonical =
-    SITE_URL + emojiCategoryPagePath(slug, pageNumber);
-
-  return {
-    title,
-    description,
-    openGraph: { title, description, type: "website", url: canonical },
-    twitter: { card: "summary", title, description },
-    alternates: { canonical },
-  };
+  return pageMetadata({
+    title: `${category.name} Emoji — Page ${pageNumber} — Copy and Paste`,
+    description: `Browse page ${pageNumber} of ${totalPages} of ${category.name.toLowerCase()} emoji. ${category.description}. Copy each character with one click.`,
+    path: emojiCategoryPagePath(slug, pageNumber),
+  });
 }
 
 export default async function EmojiCategoryPaginationPage({

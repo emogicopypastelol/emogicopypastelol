@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { AppOverlays } from "@/components/AppOverlays";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_URL } from "@/lib/site";
@@ -14,7 +15,10 @@ const inter = Inter({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#10b981",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e10" },
+  ],
 };
 
 export const metadata: Metadata = {
@@ -65,15 +69,21 @@ export const metadata: Metadata = {
   },
 };
 
+// Runs before first paint so the homepage reserves the "Recently copied" row only for visitors who
+// have recents (no layout shift for them, no empty row for everyone else).
+const HAS_RECENT_SCRIPT = `try{var s=localStorage,r=JSON.parse(s.getItem("copypaste:recent")||s.getItem("copypaste:tray")||"[]");if(r.length)document.documentElement.setAttribute("data-has-recent","")}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning: the pre-paint script below adds an attribute React didn't render.
+    <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        <script dangerouslySetInnerHTML={{ __html: HAS_RECENT_SCRIPT }} />
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" />
         <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
       </head>
       <body className={`${inter.variable} font-sans antialiased`}>
@@ -82,6 +92,7 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
           <Footer />
         </div>
+        <AppOverlays />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

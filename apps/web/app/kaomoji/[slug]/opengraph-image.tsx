@@ -1,9 +1,16 @@
 import { ImageResponse } from "next/og";
+import { loadOgFonts } from "@/lib/ogFonts";
 import { kaomojiCategories, kaomoji } from "@repo/data";
 
 export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+// Without static params this route renders on every request with max-age=0. An empty list keeps
+// builds fast but caches each image after its first request.
+export function generateStaticParams() {
+  return [];
+}
 
 export default async function OpenGraphImage({
   params,
@@ -80,6 +87,6 @@ export default async function OpenGraphImage({
         </div>
       </div>
     ),
-    { ...size }
+    { ...size, fonts: await loadOgFonts(title + sample + subtitle) }
   );
 }

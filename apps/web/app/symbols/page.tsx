@@ -1,32 +1,19 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { symbolCategories, symbols } from "@repo/data";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { AdSlot } from "@/components/AdSlot";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Symbols Copy and Paste ♥ ★ → ∞ — All Symbols",
   description:
     "Copy and paste symbols including hearts, stars, arrows, math symbols, currency signs, shapes, music notes, and more. One click to copy.",
-  openGraph: {
-    title: "Symbols Copy and Paste — All Symbols",
-    description:
-      "Copy and paste hearts, stars, arrows, math symbols, currency signs, shapes, music notes, and more.",
-    type: "website",
-    url: `${SITE_URL}/symbols`,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Symbols Copy and Paste — All Symbols",
-    description:
-      "Copy and paste hearts, stars, arrows, math symbols, currency signs, shapes, music notes, and more.",
-  },
-  alternates: {
-    canonical: `${SITE_URL}/symbols`,
-  },
-};
+  socialTitle: "Symbols Copy and Paste — All Symbols",
+  socialDescription:
+    "Copy and paste hearts, stars, arrows, math symbols, currency signs, shapes, music notes, and more.",
+  path: "/symbols",
+});
 
 export default function SymbolsPage() {
   const categoriesWithPreview = symbolCategories.map((cat) => {
@@ -132,9 +119,7 @@ export default function SymbolsPage() {
         ))}
       </div>
 
-      <div className="mt-8">
-        <AdSlot type="banner" />
-      </div>
+      <AdSlot type="banner" className="mt-8" />
 
       <section className="mt-12 text-sm text-muted-foreground leading-relaxed space-y-3">
         <h2 className="text-base font-semibold text-foreground">

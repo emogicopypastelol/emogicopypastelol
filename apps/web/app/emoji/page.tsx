@@ -1,33 +1,20 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { emojiCategories } from "@repo/data";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { getEmojiByCategory } from "@/lib/data";
 import { AdSlot } from "@/components/AdSlot";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Emoji Copy and Paste ❤️ 😀 🔥 — All Emoji Categories",
   description:
     "Browse and copy all emoji organized by category. Smileys, hearts, animals, food, travel, activities, objects, symbols and flags. One click to copy and paste anywhere.",
-  openGraph: {
-    title: "Emoji Copy and Paste — All Emoji Categories",
-    description:
-      "Browse and copy all emoji organized by category. Smileys, hearts, animals, food, travel, activities, objects, symbols and flags.",
-    type: "website",
-    url: `${SITE_URL}/emoji`,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Emoji Copy and Paste — All Emoji Categories",
-    description:
-      "Browse and copy all emoji organized by category. Smileys, hearts, animals, food, travel, activities, objects, symbols and flags.",
-  },
-  alternates: {
-    canonical: `${SITE_URL}/emoji`,
-  },
-};
+  socialTitle: "Emoji Copy and Paste — All Emoji Categories",
+  socialDescription:
+    "Browse and copy all emoji organized by category. Smileys, hearts, animals, food, travel, activities, objects, symbols and flags.",
+  path: "/emoji",
+});
 
 export default function EmojiPage() {
   const categoriesWithPreview = emojiCategories.map((cat) => {
@@ -134,9 +121,7 @@ export default function EmojiPage() {
         ))}
       </div>
 
-      <div className="mt-8">
-        <AdSlot type="banner" />
-      </div>
+      <AdSlot type="banner" className="mt-8" />
 
       <section className="mt-12 text-sm text-muted-foreground leading-relaxed space-y-3">
         <h2 className="text-base font-semibold text-foreground">

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { kaomoji, kaomojiCategories } from "@repo/data";
 import { StaticCharacterGrid } from "@/components/StaticCharacterGrid";
-import { SearchAndTrayBar } from "@/components/SearchAndTrayBar";
+import { SearchToolbar } from "@/components/SearchToolbar";
 import { AdSlot } from "@/components/AdSlot";
 import { CategoryIcon } from "@/components/CategoryIcon";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, pageMetadata } from "@/lib/site";
 
 export async function generateStaticParams() {
   return kaomojiCategories.map((cat) => ({ slug: cat.slug }));
@@ -25,32 +25,14 @@ export async function generateMetadata({
   if (!category) return {};
 
   const categoryKaomoji = kaomoji.filter((k) => k.category === slug);
-  const preview = categoryKaomoji
-    .slice(0, 3)
-    .map((k) => k.character)
-    .join("  ");
+  // Each kaomoji is 8–15 characters, so one keeps the title near Google's ~60-character limit.
+  const preview = categoryKaomoji[0]?.character ?? "";
 
-  const title = `${category.name} Kaomoji ${preview} — Copy and Paste`;
-  const description = `${category.description}. Browse all ${categoryKaomoji.length} ${category.name.toLowerCase()} Japanese emoticons. One click to copy to clipboard.`;
-
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `${SITE_URL}/kaomoji/${slug}`,
-    },
-    twitter: {
-      card: "summary",
-      title,
-      description,
-    },
-    alternates: {
-      canonical: `${SITE_URL}/kaomoji/${slug}`,
-    },
-  };
+  return pageMetadata({
+    title: `${category.name} Kaomoji ${preview} — Copy and Paste`,
+    description: `${category.description}. Browse all ${categoryKaomoji.length} ${category.name.toLowerCase()} Japanese emoticons. One click to copy to clipboard.`,
+    path: `/kaomoji/${slug}`,
+  });
 }
 
 export default async function KaomojiCategoryPage({
@@ -96,7 +78,7 @@ export default async function KaomojiCategoryPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <SearchAndTrayBar />
+      <SearchToolbar />
 
       <nav
         aria-label="Breadcrumb"
@@ -135,9 +117,7 @@ export default async function KaomojiCategoryPage({
         isKaomoji
       />
 
-      <div className="mt-8">
-        <AdSlot type="banner" />
-      </div>
+      <AdSlot type="banner" className="mt-8" />
 
       <section className="mt-10">
         <h2 className="text-lg font-semibold mb-4">Other Kaomoji Categories</h2>

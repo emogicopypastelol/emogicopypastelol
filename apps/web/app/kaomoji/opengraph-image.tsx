@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { loadOgFonts } from "@/lib/ogFonts";
 import { kaomojiCategories, kaomoji } from "@repo/data";
 
 export const runtime = "nodejs";
@@ -6,7 +7,7 @@ export const alt = "Kaomoji — Japanese Text Emoticons Copy and Paste";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
   const samples = kaomoji.slice(0, 4).map((k) => k.character).join("   ");
   const categoryNames = kaomojiCategories.map((c) => c.name);
   const subtitle = `${categoryNames.slice(0, 6).join(" · ")} — 89 Japanese text emoticons.`;
@@ -76,6 +77,6 @@ export default function OpenGraphImage() {
         </div>
       </div>
     ),
-    { ...size }
+    { ...size, fonts: await loadOgFonts(samples + subtitle) }
   );
 }

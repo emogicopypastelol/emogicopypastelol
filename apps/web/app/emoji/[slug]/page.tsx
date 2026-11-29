@@ -10,7 +10,9 @@ import { AdSlot } from "@/components/AdSlot";
 import { CategoryView } from "./CategoryView";
 import { EMOJI_CATEGORY_PAGE_SIZE } from "@/lib/emojiPagination";
 import { ExploreMoreLinks } from "@/components/ExploreMoreLinks";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, pageMetadata } from "@/lib/site";
+
+const TITLE_PREVIEW_COUNT = 3;
 
 // Categories and individual emoji share the /emoji/[slug] route.
 export async function generateStaticParams() {
@@ -43,59 +45,32 @@ export async function generateMetadata({
   const cat = emojiCategories.find((c) => c.slug === slug);
   if (cat) {
     const items = getEmojiByCategory(slug);
+    // Google shows ~60 title characters; three emoji are enough to signal the category.
     const preview = items
-      .slice(0, 8)
+      .slice(0, TITLE_PREVIEW_COUNT)
       .map((e) => e.character)
       .join(" ");
 
-    const title = `${cat.name} Emoji ${preview} — Copy and Paste`;
-    const description = `${cat.description} Browse all ${items.length} ${cat.name.toLowerCase()} emoji. Click to copy and paste anywhere.`;
-
-    return {
-      title,
-      description,
-      openGraph: {
-        title,
-        description,
-        type: "website",
-        url: `${SITE_URL}/emoji/${slug}`,
-      },
-      twitter: {
-        card: "summary",
-        title,
-        description,
-      },
-      alternates: {
-        canonical: `${SITE_URL}/emoji/${slug}`,
-      },
-    };
+    return pageMetadata({
+      title: `${cat.name} Emoji ${preview} — Copy and Paste`,
+      description: `${cat.description}. Browse all ${items.length} ${cat.name.toLowerCase()} emoji. Click to copy and paste anywhere.`,
+      path: `/emoji/${slug}`,
+    });
   }
 
   const emoji = getEmojiBySlug(slug);
   if (!emoji) return {};
 
-  const title = `${emoji.character} ${emoji.name} Emoji — Copy & Paste`;
-  const unicodeList = emoji.unicode?.join(", ") ?? "";
-  const description = `Copy and paste the ${emoji.name} emoji (${emoji.character}).${unicodeList ? ` Unicode code point: ${unicodeList},` : ""} category: ${emoji.category}. Works across iOS, Android, macOS, and Windows.`;
+  const unicodeList = emoji.unicode?.join(", ");
+  return pageMetadata({
+    title: `${emoji.character} ${emoji.name} Emoji — Copy & Paste`,
+    description: `Copy and paste the ${emoji.name} emoji (${emoji.character}).${unicodeList ? ` Unicode code point: ${unicodeList}.` : ""} Category: ${getEmojiCategoryName(emoji.category)}. Works across iOS, Android, macOS, and Windows.`,
+    path: `/emoji/${slug}`,
+  });
+}
 
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `${SITE_URL}/emoji/${slug}`,
-    },
-    twitter: {
-      card: "summary",
-      title,
-      description,
-    },
-    alternates: {
-      canonical: `${SITE_URL}/emoji/${slug}`,
-    },
-  };
+function getEmojiCategoryName(slug: string) {
+  return emojiCategories.find((c) => c.slug === slug)?.name ?? slug.replace(/-/g, " ");
 }
 
 export default async function EmojiOrCategoryPage({
@@ -127,8 +102,7 @@ export default async function EmojiOrCategoryPage({
     .filter((e) => e.id !== emoji.id)
     .slice(0, 30);
 
-  const emojiCategory = emojiCategories.find((c) => c.slug === emoji.category);
-  const categoryName = emojiCategory?.name ?? emoji.category.replace(/-/g, " ");
+  const categoryName = getEmojiCategoryName(emoji.category);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -154,7 +128,7 @@ export default async function EmojiOrCategoryPage({
       {
         "@type": "DefinedTerm",
         name: `${emoji.character} ${emoji.name}`,
-        description: `The ${emoji.name} emoji (${emoji.character}) categorized under ${emoji.category}.`,
+        description: `The ${emoji.name} emoji (${emoji.character}) categorized under ${categoryName}.`,
         termCode: emoji.unicode?.join(" ") ?? "",
         url: `${SITE_URL}/emoji/${emoji.slug}`,
         inDefinedTermSet: {
@@ -188,13 +162,13 @@ export default async function EmojiOrCategoryPage({
           href={`/emoji/${emoji.category}`}
           className="hover:text-foreground transition-colors capitalize"
         >
-          {emoji.category.replace(/-/g, " ")}
+          {categoryName}
         </Link>
         <ChevronRight size={12} />
         <span className="text-foreground font-medium">{emoji.name}</span>
       </nav>
 
-      <EmojiDetailClient emoji={emoji} />
+      <EmojiDetailClient emoji={emoji} categoryName={categoryName} />
 
       {related.length > 0 && (
         <section className="mt-10">
@@ -203,9 +177,7 @@ export default async function EmojiOrCategoryPage({
         </section>
       )}
 
-      <div className="mt-10">
-        <AdSlot type="banner" />
-      </div>
+      <AdSlot type="banner" className="mt-10" />
 
       <section className="mt-10 text-sm text-muted-foreground leading-relaxed space-y-3">
         <h2 className="text-base font-semibold text-foreground">

@@ -9,6 +9,7 @@
  */
 
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { CharacterItem } from "../packages/types/src/index.ts";
@@ -16,6 +17,34 @@ import type { CharacterItem } from "../packages/types/src/index.ts";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const OUT_DIR = path.resolve(ROOT, "apps/web/public/data");
+
+/**
+ * unicode-emoji-json has no search keywords, so "lol" can't find 😂 from the name alone.
+ * emojilib (MIT) maps each emoji to everyday search words. It's optional: without it the index
+ * just falls back to keywords derived from the names.
+ */
+function loadEmojilibKeywords(): Record<string, string[]> | null {
+  try {
+    return createRequire(import.meta.url)("emojilib") as Record<string, string[]>;
+  } catch {
+    return null;
+  }
+}
+
+function addEmojilibKeywords(items: CharacterItem[]): number {
+  const emojilib = loadEmojilibKeywords();
+  if (!emojilib) return -1;
+
+  let enriched = 0;
+  for (const item of items) {
+    const words = emojilib[item.character] ?? emojilib[item.character.replace(/\uFE0F/g, "")];
+    if (!words) continue;
+    // Entries look like "face_with_tears_of_joy", "laugh", "lol": snake_case becomes spaces.
+    item.keywords = [...new Set([...item.keywords, ...words.map((w) => w.replace(/_/g, " "))])];
+    enriched++;
+  }
+  return enriched;
+}
 
 async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -26,6 +55,13 @@ async function main() {
   const emojiItems = adaptUnicodeEmojiData();
 
   console.log(`   ✓ ${emojiItems.length} emoji items adapted from unicode-emoji-json package`);
+
+  const enriched = addEmojilibKeywords(emojiItems);
+  console.log(
+    enriched < 0
+      ? "   ⚠ emojilib not installed: search keywords come from emoji names only (pnpm add -D -w emojilib@4.0.3)"
+      : `   ✓ ${enriched} emoji enriched with emojilib search keywords`
+  );
 
   console.log("📦 Loading symbols data...");
 
@@ -112,6 +148,9 @@ async function main() {
     slug: item.slug,
     category: item.category,
     keywords: item.keywords,
+    // Optional fields are only written when set, to keep the index small.
+    ...(item.type === "kaomoji" && { type: item.type }),
+    ...(item.skinToneSupport && { skinToneSupport: true }),
   });
 
   const emojiJson = JSON.stringify(emojiItems.map(toSearchPayload));

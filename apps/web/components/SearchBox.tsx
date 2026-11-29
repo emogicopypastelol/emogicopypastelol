@@ -4,6 +4,7 @@ import { useState, useRef, useCallback, useEffect, type KeyboardEvent, type Comp
 import { Search, X, Loader2 } from "lucide-react";
 import type { CharacterItem, SearchResult } from "@repo/types";
 import { loadSearchIndex, getCachedSearchIndex } from "@/lib/searchIndex";
+import { useSearchShortcut } from "@/lib/useSearchShortcut";
 
 const MAX_RESULTS = 60;
 
@@ -22,12 +23,13 @@ export function SearchBox({
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoadingIndex, setIsLoadingIndex] = useState(false);
   const [isLoadingSearch, setIsLoadingSearch] = useState(false);
-  const [GridComponent, setGridComponent] = useState<ComponentType<{ items: CharacterItem[] }> | null>(null);
+  const [GridComponent, setGridComponent] = useState<ComponentType<{ items: CharacterItem[]; gridId?: string }> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   // Latest typed query; async work for an older query checks this and drops its result.
   const pendingQueryRef = useRef("");
   const gridLoadingRef = useRef(false);
   const gridLoadedRef = useRef(false);
+  useSearchShortcut(inputRef);
 
   const ensureIndexLoaded = useCallback(async (): Promise<CharacterItem[]> => {
     const cached = getCachedSearchIndex();
@@ -57,9 +59,9 @@ export function SearchBox({
       if (searchResults.length > 0 && !gridLoadedRef.current && !gridLoadingRef.current) {
         gridLoadingRef.current = true;
         try {
-          const { CharacterGrid } = await import("./CharacterGrid");
+          const { StaticCharacterGrid } = await import("./StaticCharacterGrid");
           gridLoadedRef.current = true;
-          setGridComponent(() => CharacterGrid);
+          setGridComponent(() => StaticCharacterGrid);
         } finally {
           gridLoadingRef.current = false;
         }
@@ -100,9 +102,12 @@ export function SearchBox({
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Escape" && query) {
+    if (e.key !== "Escape") return;
+    if (query) {
       resetQuery();
       setIsLoadingSearch(false);
+    } else {
+      inputRef.current?.blur();
     }
   }
 
@@ -123,7 +128,7 @@ export function SearchBox({
           ref={inputRef}
           type="text"
           className="search-input"
-          placeholder="Search Emoji, Symbols..."
+          placeholder="Search emoji and symbols — try “laugh”, “fire”, “check”"
           value={query}
           onFocus={ensureIndexLoaded}
           onChange={(e) => handleSearch(e.target.value)}
@@ -134,15 +139,12 @@ export function SearchBox({
           id="global-search"
           aria-label="Search characters"
         />
-        {query && (
-          <button
-            onClick={handleClear}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="Clear search"
-            type="button"
-          >
-            <X size={16} />
+        {query ? (
+          <button onClick={handleClear} className="search-clear" aria-label="Clear search" type="button">
+            <X size={18} />
           </button>
+        ) : (
+          <kbd className="search-kbd" aria-hidden="true">/</kbd>
         )}
       </div>
 
@@ -151,7 +153,7 @@ export function SearchBox({
           <p className="text-sm text-muted-foreground mb-3">
             {results.length} result{results.length !== 1 ? "s" : ""} for &ldquo;{query}&rdquo;
           </p>
-          <GridComponent items={results.map((r) => r.item)} />
+          <GridComponent items={results.map((r) => r.item)} gridId="search-results-grid" />
         </div>
       )}
 

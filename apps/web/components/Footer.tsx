@@ -29,6 +29,7 @@ const FOOTER_SECTIONS = [
     title: "About",
     links: [
       { href: "/about", label: "About" },
+      { href: "/info", label: "Site Directory" },
       { href: "/privacy", label: "Privacy Policy" },
       { href: "/terms", label: "Terms of Service" },
     ],
@@ -37,7 +38,7 @@ const FOOTER_SECTIONS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-[#fafafa]">
+    <footer className="border-t border-border bg-card-hover">
       <div className="mx-auto max-w-6xl px-4 py-10">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 text-sm">
           {FOOTER_SECTIONS.map((section) => (

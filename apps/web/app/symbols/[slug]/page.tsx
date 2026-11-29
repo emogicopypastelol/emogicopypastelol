@@ -4,12 +4,14 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { symbols, symbolCategories } from "@repo/data";
 import { StaticCharacterGrid } from "@/components/StaticCharacterGrid";
-import { SearchAndTrayBar } from "@/components/SearchAndTrayBar";
+import { SearchToolbar } from "@/components/SearchToolbar";
 import { AdSlot } from "@/components/AdSlot";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ExploreMoreLinks } from "@/components/ExploreMoreLinks";
 import { SymbolDetailClient } from "./client";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, pageMetadata } from "@/lib/site";
+
+const TITLE_PREVIEW_COUNT = 3;
 
 // Categories and individual symbols share the /symbols/[slug] route.
 export async function generateStaticParams() {
@@ -40,59 +42,29 @@ export async function generateMetadata({
   const category = symbolCategories.find((c) => c.slug === slug);
   if (category) {
     const categorySymbols = symbols.filter((s) => s.category === slug);
+    // Google shows ~60 title characters; three symbols are enough to signal the category.
     const preview = categorySymbols
-      .slice(0, 6)
+      .slice(0, TITLE_PREVIEW_COUNT)
       .map((s) => s.character)
       .join(" ");
 
-    const title = `${category.name} ${preview} — Copy and Paste`;
-    const description = `${category.description} Browse and copy all ${categorySymbols.length} ${category.name.toLowerCase()}. One click to copy to clipboard.`;
-
-    return {
-      title,
-      description,
-      openGraph: {
-        title,
-        description,
-        type: "website",
-        url: `${SITE_URL}/symbols/${slug}`,
-      },
-      twitter: {
-        card: "summary",
-        title,
-        description,
-      },
-      alternates: {
-        canonical: `${SITE_URL}/symbols/${slug}`,
-      },
-    };
+    return pageMetadata({
+      title: `${category.name} ${preview} — Copy and Paste`,
+      description: `${category.description}. Browse and copy all ${categorySymbols.length} ${category.name.toLowerCase()}. One click to copy to clipboard.`,
+      path: `/symbols/${slug}`,
+    });
   }
 
   const symbol = symbols.find((s) => s.slug === slug);
   if (!symbol) return {};
 
-  const unicodeList = symbol.unicode?.join(", ") ?? "";
-  const title = `${symbol.character} ${symbol.name} Symbol — Copy & Paste`;
-  const description = `Copy and paste the ${symbol.name} symbol (${symbol.character}).${unicodeList ? ` Unicode: ${unicodeList}.` : ""} Category: ${symbol.category}. Works on all devices and platforms.`;
-
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: `${SITE_URL}/symbols/${slug}`,
-    },
-    twitter: {
-      card: "summary",
-      title,
-      description,
-    },
-    alternates: {
-      canonical: `${SITE_URL}/symbols/${slug}`,
-    },
-  };
+  const unicodeList = symbol.unicode?.join(", ");
+  const categoryName = symbolCategories.find((c) => c.slug === symbol.category)?.name ?? symbol.category;
+  return pageMetadata({
+    title: `${symbol.character} ${symbol.name} Symbol — Copy & Paste`,
+    description: `Copy and paste the ${symbol.name} symbol (${symbol.character}).${unicodeList ? ` Unicode: ${unicodeList}.` : ""} Category: ${categoryName}. Works on all devices and platforms.`,
+    path: `/symbols/${slug}`,
+  });
 }
 
 export default async function SymbolCategoryOrDetailPage({
@@ -137,7 +109,7 @@ export default async function SymbolCategoryOrDetailPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <SearchAndTrayBar />
+        <SearchToolbar />
 
         <nav
           aria-label="Breadcrumb"
@@ -164,7 +136,7 @@ export default async function SymbolCategoryOrDetailPage({
           <h1 className="text-2xl sm:text-3xl font-bold">{category.name}</h1>
         </div>
         <p className="text-muted-foreground mb-6">
-          {category.description} Click any symbol to copy it instantly. {categorySymbols.length} symbols available.
+          {category.description}. Click any symbol to copy it instantly. {categorySymbols.length} symbols available.
         </p>
         <p className="mb-6 text-sm leading-relaxed text-muted-foreground">
           These {category.name.toLowerCase()} symbols are useful in usernames, headings, messages, documents, and code comments. They are Unicode characters, so you can copy them once and paste them across compatible apps and platforms.
@@ -175,9 +147,7 @@ export default async function SymbolCategoryOrDetailPage({
           gridId={`symbols-${category.slug}-grid`}
         />
 
-        <div className="mt-8">
-          <AdSlot type="banner" />
-        </div>
+        <AdSlot type="banner" className="mt-8" />
 
         <section className="mt-10">
           <h2 className="text-lg font-semibold mb-4">Related Symbol Categories</h2>
@@ -324,9 +294,7 @@ export default async function SymbolCategoryOrDetailPage({
         </section>
       )}
 
-      <div className="mt-10">
-        <AdSlot type="banner" />
-      </div>
+      <AdSlot type="banner" className="mt-10" />
 
       <section className="mt-10 text-sm text-muted-foreground leading-relaxed space-y-3">
         <h2 className="text-base font-semibold text-foreground">

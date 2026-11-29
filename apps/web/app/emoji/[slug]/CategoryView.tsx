@@ -4,7 +4,7 @@ import { emojiCategories } from "@repo/data";
 import type { CharacterItem, Category } from "@repo/types";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { StaticCharacterGrid } from "@/components/StaticCharacterGrid";
-import { SearchAndTrayBar } from "@/components/SearchAndTrayBar";
+import { SearchToolbar } from "@/components/SearchToolbar";
 import { AdSlot } from "@/components/AdSlot";
 import { emojiCategoryPagePath } from "@/lib/emojiPagination";
 import { SITE_URL } from "@/lib/site";
@@ -64,7 +64,7 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <SearchAndTrayBar />
+      <SearchToolbar />
 
       <nav
         aria-label="Breadcrumb"
@@ -91,7 +91,7 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
         <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{cat.name} Emoji</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {cat.description} Click any emoji to copy it instantly. {totalCount} emoji available.
+            {cat.description}. Click any emoji to copy it instantly. {totalCount} emoji available.
           </p>
         </div>
       </header>
@@ -108,13 +108,12 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
           <StaticCharacterGrid
             items={items}
             gridId={`category-${cat.slug}-grid`}
+            eagerImages={24}
           />
         </div>
       </section>
 
-      <div className="mt-8">
-        <AdSlot type="banner" />
-      </div>
+      <AdSlot type="banner" className="mt-8" />
 
       <section className="content-section mt-8">
         <div className="section-heading">

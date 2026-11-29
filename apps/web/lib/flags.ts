@@ -49,7 +49,7 @@ export function shouldRenderTwemoji(char: string, category?: string): boolean {
     return false;
   }
 
-  return char.includes("‍") || char.includes("⃣");
+  return char.includes("\u200D") || char.includes("\u20E3");
 }
 
 export function getTwemojiUrl(char: string): string {

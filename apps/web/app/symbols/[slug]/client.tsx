@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { Copy, Check, Code } from "lucide-react";
 import type { CharacterItem } from "@repo/types";
-import { copyToClipboard } from "@/lib/clipboard";
-import { addTrayItem } from "@/lib/storage";
+import { copyCharacter, copyText } from "@/lib/copyActions";
 
 type CopyTarget = "char" | "unicode" | "html";
 
@@ -12,11 +11,9 @@ export function SymbolDetailClient({ symbol }: { symbol: CharacterItem }) {
   const [copiedType, setCopiedType] = useState<CopyTarget | null>(null);
 
   function handleCopy(text: string, type: CopyTarget) {
-    copyToClipboard(text);
+    if (type === "char") copyCharacter(text, symbol.id);
+    else copyText(text);
     setCopiedType(type);
-    if (type === "char") {
-      addTrayItem({ character: symbol.character, id: symbol.id });
-    }
     setTimeout(() => setCopiedType(null), 1500);
   }
 
@@ -34,7 +31,7 @@ export function SymbolDetailClient({ symbol }: { symbol: CharacterItem }) {
         >
           <span>{symbol.character}</span>
           {copiedType === "char" && (
-            <div className="absolute top-3 right-3 text-[#0eb780] animate-fade-in">
+            <div className="absolute top-3 right-3 text-primary animate-fade-in">
               <Check size={24} strokeWidth={3} />
             </div>
           )}

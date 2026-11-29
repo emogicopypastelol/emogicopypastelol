@@ -1,32 +1,19 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { kaomojiCategories, kaomoji } from "@repo/data";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { AdSlot } from "@/components/AdSlot";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Kaomoji Copy and Paste ¯\\_(ツ)_/¯ (◕‿◕✿) (╯°□°)╯ — Japanese Emoticons",
+export const metadata = pageMetadata({
+  title: "Kaomoji Copy and Paste ¯\\_(ツ)_/¯ — Japanese Emoticons",
   description:
     "Browse and copy cute Japanese kaomoji emoticons. Shrug, happy, love, cute, sad, angry table flip, animal bears, and cool text faces. One click to copy and paste.",
-  openGraph: {
-    title: "Kaomoji Copy and Paste — Japanese Emoticons",
-    description:
-      "Browse and copy cute Japanese kaomoji emoticons. Shrug, happy, love, cute, sad, angry table flip, animal bears, and cool text faces.",
-    type: "website",
-    url: `${SITE_URL}/kaomoji`,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Kaomoji Copy and Paste — Japanese Emoticons",
-    description:
-      "Browse and copy cute Japanese kaomoji emoticons. Shrug, happy, love, cute, sad, angry table flip, animal bears, and cool text faces.",
-  },
-  alternates: {
-    canonical: `${SITE_URL}/kaomoji`,
-  },
-};
+  socialTitle: "Kaomoji Copy and Paste — Japanese Emoticons",
+  socialDescription:
+    "Browse and copy cute Japanese kaomoji emoticons. Shrug, happy, love, cute, sad, angry table flip, animal bears, and cool text faces.",
+  path: "/kaomoji",
+});
 
 export default function KaomojiIndexPage() {
   const categoriesWithPreview = kaomojiCategories.map((cat) => {
@@ -133,9 +120,7 @@ export default function KaomojiIndexPage() {
         ))}
       </div>
 
-      <div className="mt-8">
-        <AdSlot type="banner" />
-      </div>
+      <AdSlot type="banner" className="mt-8" />
 
       <section className="mt-12 text-sm text-muted-foreground leading-relaxed space-y-3">
         <h2 className="text-base font-semibold text-foreground">

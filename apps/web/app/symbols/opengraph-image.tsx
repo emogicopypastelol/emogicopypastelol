@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { loadOgFonts } from "@/lib/ogFonts";
 import { symbolCategories } from "@repo/data";
 
 export const runtime = "nodejs";
@@ -6,7 +7,9 @@ export const alt = "Symbols — Copy and Paste";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+const SAMPLE = "♥ ★ → ∞ © ✓ ∑ π";
+
+export default async function OpenGraphImage() {
   const categoryNames = symbolCategories.map((c) => c.name).slice(0, 8);
   const subtitle = `${categoryNames.join(" · ")} — 177 symbols, one click to copy.`;
 
@@ -54,7 +57,7 @@ export default function OpenGraphImage() {
             Symbols Copy &amp; Paste
           </div>
           <div style={{ display: "flex", fontSize: "56px", letterSpacing: "10px" }}>
-            ♥ ★ → ∞ © ✓ ∑ π
+            {SAMPLE}
           </div>
           <div style={{ display: "flex", fontSize: "24px", color: "#6b7280" }}>
             {subtitle}
@@ -75,6 +78,6 @@ export default function OpenGraphImage() {
         </div>
       </div>
     ),
-    { ...size }
+    { ...size, fonts: await loadOgFonts(SAMPLE + subtitle) }
   );
 }

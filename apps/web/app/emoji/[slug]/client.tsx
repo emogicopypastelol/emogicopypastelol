@@ -3,21 +3,18 @@
 import { useState } from "react";
 import { Copy, Check, Code } from "lucide-react";
 import type { CharacterItem } from "@repo/types";
-import { copyToClipboard } from "@/lib/clipboard";
-import { addTrayItem } from "@/lib/storage";
+import { copyCharacter, copyText } from "@/lib/copyActions";
 import { isFlagEmoji, shouldRenderTwemoji, getTwemojiUrl } from "@/lib/flags";
 
 type CopyTarget = "char" | "shortcode" | "unicode";
 
-export function EmojiDetailClient({ emoji }: { emoji: CharacterItem }) {
+export function EmojiDetailClient({ emoji, categoryName }: { emoji: CharacterItem; categoryName: string }) {
   const [copiedType, setCopiedType] = useState<CopyTarget | null>(null);
 
   function handleCopy(text: string, type: CopyTarget) {
-    copyToClipboard(text);
+    if (type === "char") copyCharacter(text, emoji.id);
+    else copyText(text);
     setCopiedType(type);
-    if (type === "char") {
-      addTrayItem({ character: emoji.character, id: emoji.id });
-    }
     setTimeout(() => setCopiedType(null), 1500);
   }
 
@@ -43,13 +40,14 @@ export function EmojiDetailClient({ emoji }: { emoji: CharacterItem }) {
               className="w-24 h-24 sm:w-28 sm:h-28 object-contain pointer-events-none"
               width={112}
               height={112}
+              fetchPriority="high"
               draggable={false}
             />
           ) : (
             <span>{emoji.character}</span>
           )}
           {copiedType === "char" && (
-            <div className="absolute top-3 right-3 text-[#0eb780] animate-fade-in">
+            <div className="absolute top-3 right-3 text-primary animate-fade-in">
               <Check size={24} strokeWidth={3} />
             </div>
           )}
@@ -63,7 +61,7 @@ export function EmojiDetailClient({ emoji }: { emoji: CharacterItem }) {
             <p className="text-muted-foreground text-sm mt-1">
               <span className="font-mono">{unicodeStr}</span>
               <span className="mx-1.5 text-border">•</span>
-              <span className="capitalize">{emoji.category.replace(/-/g, " ")}</span>
+              <span>{categoryName}</span>
             </p>
           </div>
 
@@ -145,7 +143,7 @@ export function EmojiDetailClient({ emoji }: { emoji: CharacterItem }) {
             </div>
             <div className="flex justify-between py-1.5 border-b border-border/50">
               <span className="text-muted-foreground">Category</span>
-              <span className="capitalize">{emoji.category.replace(/-/g, " ")}</span>
+              <span>{categoryName}</span>
             </div>
           </div>
           <div className="space-y-2">

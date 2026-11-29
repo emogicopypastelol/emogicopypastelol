@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description:
     "The page you are looking for doesn't exist. Browse emoji, symbols, and kaomoji on CopyPaste Unicode.",
   robots: { index: false, follow: true },
+  alternates: { canonical: null },
 };
 
 export default function NotFound() {

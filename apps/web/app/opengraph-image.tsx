@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { loadOgFonts } from "@/lib/ogFonts";
 
 export const runtime = "nodejs";
 
@@ -6,8 +7,7 @@ export const alt = "CopyPaste Unicode — Search and copy emoji, symbols, and Un
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
-  // Curated grid of popular characters shown on the root OG image
+export default async function OpenGraphImage() {
   const sampleChars = ["😀", "❤️", "★", "→", "∞", "✓", "🎉", "♥", "©", "€", "√", "☀"];
 
   return new ImageResponse(
@@ -101,6 +101,6 @@ export default function OpenGraphImage() {
         </div>
       </div>
     ),
-    { ...size }
+    { ...size, fonts: await loadOgFonts(sampleChars.join("")) }
   );
 }

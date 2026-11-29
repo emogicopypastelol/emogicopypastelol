@@ -33,74 +33,77 @@ function levenshtein(a: string, b: string, maxDistance = 2): number {
 
 /**
  * Ranking priority:
- * 1. Exact name match (score: 1000)
- * 2. Exact alias match (score: 900)
- * 3. Prefix match on name (score: 800)
- * 4. Keyword match (score: 600)
- * 5. Category match (score: 400)
- * 6. Fuzzy match (score: 200)
+ * 1. Exact name match (1000)
+ * 2. Exact alias match (900)
+ * 3. Every query word is a whole word of the name or keywords (850) — "lol" → 😂, "heart" → ❤️
+ * 4. Name starts with the query (800+)
+ * 5. Every query word starts a word of the name (750+)
+ * 6. Some query words start a keyword (600–700)
+ * 7. Category match (400)
+ * 8. Fuzzy (typo) match on a name word (100–200)
  */
+interface IndexedText {
+  name: string;
+  nameTokens: string[];
+  keywordTokens: string[];
+  words: Set<string>;
+  category: string;
+}
+
+// Normalizing ~2k names and ~15k keywords on every keystroke is noticeable on slow phones.
+const indexedText = new WeakMap<CharacterItem, IndexedText>();
+
+function getIndexedText(item: CharacterItem): IndexedText {
+  let text = indexedText.get(item);
+  if (!text) {
+    const nameTokens = tokenize(item.name);
+    const keywordTokens = item.keywords.flatMap(tokenize);
+    text = {
+      name: normalize(item.name),
+      nameTokens,
+      keywordTokens,
+      words: new Set([...nameTokens, ...keywordTokens]),
+      category: normalize(item.category.replace(/-/g, " ")),
+    };
+    indexedText.set(item, text);
+  }
+  return text;
+}
+
 function scoreItem(
   item: CharacterItem,
-  query: string,
+  normalizedQuery: string,
   queryTokens: string[]
 ): { score: number; matchType: SearchResult["matchType"] } | null {
-  const normalizedName = normalize(item.name);
-  const normalizedQuery = normalize(query);
+  const { name: normalizedName, nameTokens, keywordTokens, words, category } = getIndexedText(item);
 
   if (normalizedName === normalizedQuery) {
     return { score: 1000, matchType: "exact" };
   }
 
-  if (item.aliases) {
-    for (const alias of item.aliases) {
-      if (normalize(alias) === normalizedQuery) {
-        return { score: 900, matchType: "exact" };
-      }
-    }
+  if (item.aliases?.some((alias) => normalize(alias) === normalizedQuery)) {
+    return { score: 900, matchType: "exact" };
+  }
+
+  if (queryTokens.every((qt) => words.has(qt))) {
+    return { score: 850, matchType: "keyword" };
   }
 
   if (normalizedName.startsWith(normalizedQuery)) {
     return { score: 800 + (normalizedQuery.length / normalizedName.length) * 50, matchType: "prefix" };
   }
 
-  // Every query word is a prefix of some word in the name.
-  const nameTokens = tokenize(item.name);
-  let prefixMatches = 0;
-  for (const qt of queryTokens) {
-    for (const nt of nameTokens) {
-      if (nt.startsWith(qt)) {
-        prefixMatches++;
-        break;
-      }
-    }
-  }
-  if (prefixMatches === queryTokens.length) {
-    return {
-      score: 750 + (prefixMatches / nameTokens.length) * 50,
-      matchType: "prefix",
-    };
+  if (queryTokens.every((qt) => nameTokens.some((nt) => nt.startsWith(qt)))) {
+    return { score: 750 + (queryTokens.length / nameTokens.length) * 50, matchType: "prefix" };
   }
 
-  const normalizedKeywords = item.keywords.map(normalize);
-  let keywordMatches = 0;
-  for (const qt of queryTokens) {
-    for (const kw of normalizedKeywords) {
-      if (kw === qt || kw.startsWith(qt)) {
-        keywordMatches++;
-        break;
-      }
-    }
-  }
+  const keywordMatches = queryTokens.filter((qt) => keywordTokens.some((kw) => kw.startsWith(qt))).length;
   if (keywordMatches > 0) {
     return { score: 600 + (keywordMatches / queryTokens.length) * 100, matchType: "keyword" };
   }
 
-  const normalizedCategory = normalize(item.category.replace(/-/g, " "));
-  for (const qt of queryTokens) {
-    if (normalizedCategory.includes(qt)) {
-      return { score: 400, matchType: "category" };
-    }
+  if (queryTokens.some((qt) => category.includes(qt))) {
+    return { score: 400, matchType: "category" };
   }
 
   for (const qt of queryTokens) {
@@ -108,16 +111,16 @@ function scoreItem(
     for (const nt of nameTokens) {
       const dist = levenshtein(qt, nt);
       if (dist <= 2) {
-        return {
-          score: 200 - dist * 50,
-          matchType: "fuzzy",
-        };
+        return { score: 200 - dist * 50, matchType: "fuzzy" };
       }
     }
   }
 
   return null;
 }
+
+// The emoji and symbol datasets overlap (♥ vs ♥️), so compare without the emoji variation selector.
+const dedupeKey = (character: string) => character.replace(/\uFE0F/g, "");
 
 export function search(
   items: CharacterItem[],
@@ -130,18 +133,25 @@ export function search(
 
   const queryTokens = tokenize(trimmedQuery);
   if (queryTokens.length === 0) return [];
+  const normalizedQuery = normalize(trimmedQuery);
 
   const results: SearchResult[] = [];
-
   for (const item of items) {
-    const match = scoreItem(item, trimmedQuery, queryTokens);
+    const match = scoreItem(item, normalizedQuery, queryTokens);
     if (match) results.push({ item, ...match });
   }
 
-  results.sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    return a.item.name.localeCompare(b.item.name);
-  });
+  // Typo matches are only useful when nothing matched for real; otherwise they're noise.
+  const exactish = results.filter((r) => r.matchType !== "fuzzy");
+  const ranked = (exactish.length > 0 ? exactish : results)
+    // Array#sort is stable, so ties keep dataset order, which puts common emoji first.
+    .sort((a, b) => b.score - a.score);
 
-  return results.slice(0, limit);
+  const seen = new Set<string>();
+  return ranked
+    .filter((r) => {
+      const key = dedupeKey(r.item.character);
+      return !seen.has(key) && seen.add(key);
+    })
+    .slice(0, limit);
 }

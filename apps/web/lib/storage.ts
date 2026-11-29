@@ -1,9 +1,13 @@
 import type { TrayItem } from "@repo/types";
 
 const STORAGE_PREFIX = "copypaste:";
-const MAX_TRAY_ITEMS = 200;
+const MAX_COMBO_ITEMS = 200;
+export const RECENT_LIMIT = 24;
 
-export const TRAY_UPDATED_EVENT = "copypaste:tray-updated";
+export const COMBO_UPDATED_EVENT = "copypaste:combo-updated";
+export const RECENT_UPDATED_EVENT = "copypaste:recent-updated";
+export const COMBO_MODE_EVENT = "copypaste:combo-mode";
+export const SKIN_TONE_EVENT = "copypaste:skin-tone";
 
 let storageAvailable: boolean | null = null;
 
@@ -39,31 +43,91 @@ function setItem<T>(key: string, value: T): void {
   try {
     localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
   } catch {
-    // Quota exceeded: the tray just won't persist.
+    // Quota exceeded: the value just won't persist.
   }
 }
 
-export function getTrayItems(): TrayItem[] {
-  return getItem<TrayItem[]>("tray", []);
+function emit<T>(event: string, detail: T) {
+  window.dispatchEvent(new CustomEvent(event, { detail }));
 }
 
-function setTrayItems(items: TrayItem[]): void {
-  setItem("tray", items.slice(0, MAX_TRAY_ITEMS));
-  window.dispatchEvent(new CustomEvent(TRAY_UPDATED_EVENT, { detail: items }));
+/** Subscribes to one of the events above; returns the unsubscribe function. */
+export function onStorageEvent<T>(event: string, handler: (detail: T) => void): () => void {
+  const listener = (e: Event) => handler((e as CustomEvent<T>).detail);
+  window.addEventListener(event, listener);
+  return () => window.removeEventListener(event, listener);
 }
 
-export function addTrayItem(item: TrayItem): TrayItem[] {
-  const updated = [...getTrayItems(), item].slice(0, MAX_TRAY_ITEMS);
-  setTrayItems(updated);
-  return updated;
+// Combo: characters the user is collecting to copy together.
+
+export function getComboItems(): TrayItem[] {
+  return getItem<TrayItem[]>("combo", []);
 }
 
-export function removeTrayItem(index: number): TrayItem[] {
-  const updated = getTrayItems().filter((_, i) => i !== index);
-  setTrayItems(updated);
-  return updated;
+function setComboItems(items: TrayItem[]): void {
+  const capped = items.slice(0, MAX_COMBO_ITEMS);
+  setItem("combo", capped);
+  emit(COMBO_UPDATED_EVENT, capped);
 }
 
-export function clearTray(): void {
-  setTrayItems([]);
+export function addComboItem(item: TrayItem): void {
+  setComboItems([...getComboItems(), item]);
+}
+
+export function removeComboItem(index: number): void {
+  setComboItems(getComboItems().filter((_, i) => i !== index));
+}
+
+export function clearCombo(): void {
+  setComboItems([]);
+}
+
+export function isComboMode(): boolean {
+  return getItem("comboMode", false);
+}
+
+export function setComboMode(enabled: boolean): void {
+  setItem("comboMode", enabled);
+  emit(COMBO_MODE_EVENT, enabled);
+}
+
+// Recently copied, newest first.
+
+export function getRecentItems(): TrayItem[] {
+  const recent = getItem<TrayItem[] | null>("recent", null);
+  if (recent) return recent;
+
+  // Before the recent list existed, every click was appended to "tray". Seed recents from it once.
+  const legacyTray = getItem<TrayItem[]>("tray", []);
+  const seeded = dedupeByCharacter([...legacyTray].reverse()).slice(0, RECENT_LIMIT);
+  setItem("recent", seeded);
+  if (isAvailable()) localStorage.removeItem(STORAGE_PREFIX + "tray");
+  return seeded;
+}
+
+export function recordRecent(item: TrayItem): void {
+  const recent = dedupeByCharacter([item, ...getRecentItems()]).slice(0, RECENT_LIMIT);
+  setItem("recent", recent);
+  emit(RECENT_UPDATED_EVENT, recent);
+}
+
+export function clearRecent(): void {
+  setItem("recent", []);
+  emit(RECENT_UPDATED_EVENT, []);
+}
+
+function dedupeByCharacter(items: TrayItem[]): TrayItem[] {
+  const seen = new Set<string>();
+  return items.filter((item) => !seen.has(item.character) && seen.add(item.character));
+}
+
+// Skin tone: 0 = default yellow, 1–5 = Fitzpatrick light → dark.
+
+export function getSkinTone(): number {
+  return getItem("skinTone", 0);
+}
+
+export function setSkinTone(tone: number): void {
+  setItem("skinTone", tone);
+  emit(SKIN_TONE_EVENT, tone);
 }

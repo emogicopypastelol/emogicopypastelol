@@ -137,8 +137,8 @@ export function CategoryMegaMenu({
   return (
     <>
       <div
-        className="fixed inset-0 top-[70px] z-40 transition-opacity duration-200"
-        style={{ backgroundColor: "rgba(148, 163, 184, 0.14)", backdropFilter: "blur(1px)" }}
+        className="fixed inset-0 top-14 z-40 transition-opacity duration-200"
+        style={{ backgroundColor: "rgba(148, 163, 184, 0.14)" }}
         onClick={onClose}
         aria-hidden="true"
       />
@@ -153,7 +153,7 @@ export function CategoryMegaMenu({
       >
         <div
           ref={menuRef}
-          className="relative bg-white border border-[#e2e4e9]"
+          className="relative bg-background border border-border"
           style={{
             width: "900px",
             maxWidth: "calc(100vw - 32px)",
@@ -169,7 +169,7 @@ export function CategoryMegaMenu({
         >
           {caretLeft !== null && (
             <div
-              className="absolute -top-[7px] w-[13px] h-[13px] bg-white border-t border-l border-[#e2e4e9]"
+              className="absolute -top-[7px] w-[13px] h-[13px] bg-background border-t border-l border-border"
               style={{
                 left: `${caretLeft}px`,
                 transform: `translateX(-50%) rotate(45deg)`,
@@ -185,30 +185,30 @@ export function CategoryMegaMenu({
               return (
                 <Fragment key={column.title}>
                   {colIdx > 0 && (
-                    <div className="hidden md:block w-px shrink-0 bg-[#f0f0f3] my-1" />
+                    <div className="hidden md:block w-px shrink-0 bg-border my-1" />
                   )}
                   {colIdx > 0 && (
-                    <div className="md:hidden h-px bg-[#f0f0f3] my-2" />
+                    <div className="md:hidden h-px bg-border my-2" />
                   )}
                   <div
                     className="flex-1 min-w-0 flex flex-col"
                     style={{ padding: "0 14px" }}
                   >
-                    <div className="flex items-center justify-between pb-2 mb-1.5 border-b border-[#f0f0f3]">
+                    <div className="flex items-center justify-between pb-2 mb-1.5 border-b border-border">
                       <div className="flex items-center gap-2.5">
                         <div
                           className={`w-[28px] h-[28px] rounded-full flex items-center justify-center shrink-0 ${headerDef.bg} ${headerDef.fg}`}
                         >
                           <HeaderIcon size={16} className="stroke-[2.2]" />
                         </div>
-                        <h3 className="text-[15px] font-bold tracking-[-0.01em] text-[#111827]">
+                        <h3 className="text-[15px] font-bold tracking-[-0.01em] text-foreground">
                           {column.title}
                         </h3>
                       </div>
                       <Link
                         href={column.viewAllHref}
                         onClick={onClose}
-                        className="text-[12.5px] font-semibold text-[#10b981] hover:text-[#059669] transition-colors flex items-center gap-0.5 shrink-0 ml-3"
+                        className="text-[12.5px] font-semibold text-primary hover:text-accent-text transition-colors flex items-center gap-0.5 shrink-0 ml-3"
                       >
                         View all
                         <span className="text-[11px]">→</span>
@@ -225,7 +225,7 @@ export function CategoryMegaMenu({
                             key={href}
                             href={href}
                             onClick={onClose}
-                            className="flex items-center justify-between h-[30px] px-1 -mx-1 rounded-lg hover:bg-[#f5f6f8] transition-colors duration-150 group"
+                            className="flex items-center justify-between h-[30px] px-1 -mx-1 rounded-lg hover:bg-muted transition-colors duration-150 group"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div
@@ -233,13 +233,13 @@ export function CategoryMegaMenu({
                               >
                                 <ItemIcon size={15} className="stroke-[2.2]" />
                               </div>
-                              <span className="text-[14px] leading-none font-normal text-[#4b5563] group-hover:text-[#111827] transition-colors truncate">
+                              <span className="text-[14px] leading-none font-normal text-muted-foreground group-hover:text-foreground transition-colors truncate">
                                 {item.name}
                               </span>
                             </div>
                             <ChevronRight
                               size={14}
-                              className="text-[#d1d5db] group-hover:text-[#9ca3af] group-hover:translate-x-0.5 transition-all duration-150 shrink-0 ml-2"
+                              className="text-border group-hover:text-muted-foreground group-hover:translate-x-0.5 transition-all duration-150 shrink-0 ml-2"
                             />
                           </Link>
                         );

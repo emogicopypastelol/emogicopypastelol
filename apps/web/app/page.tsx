@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { getAllEmoji } from "@/lib/data";
-import { StaticCharacterGrid } from "@/components/StaticCharacterGrid";
-import { EmojiTray } from "@/components/EmojiTray";
-import { AdSlot } from "@/components/AdSlot";
-import { RemainingEmojiSection } from "@/components/RemainingEmojiSection";
+import { emojiCategories } from "@repo/data";
+import { getAllEmoji, getEmojiByCategory } from "@/lib/data";
+import { EmojiPicker, type PickerSection } from "@/components/EmojiPicker";
+import type { GridItem } from "@/components/EmojiGrid";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -12,12 +11,28 @@ export const metadata: Metadata = {
   },
 };
 
-/** Rendered in the initial HTML; the rest load on scroll to keep the page small and LCP fast. */
-const INITIAL_COUNT = 120;
+// Only what a tile needs: the server-rendered first section is serialized into the page.
+const toGridItem = ({ id, character, name, category, skinToneSupport }: GridItem): GridItem => ({
+  id,
+  character,
+  name,
+  category,
+  ...(skinToneSupport && { skinToneSupport }),
+});
 
 export default function Page() {
   const allEmoji = getAllEmoji();
-  const initialEmoji = allEmoji.slice(0, INITIAL_COUNT);
+
+  // The first category is in the HTML for an instant first paint; the rest load right after.
+  const sections: PickerSection[] = emojiCategories.map((category, index) => {
+    const items = getEmojiByCategory(category.slug);
+    return {
+      slug: category.slug,
+      name: category.name,
+      count: items.length,
+      items: index === 0 ? items.map(toGridItem) : [],
+    };
+  });
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -26,7 +41,7 @@ export default function Page() {
     description:
       "Browse and copy over 1,800 emoji, symbols, and Unicode characters. One click to copy and paste anywhere.",
     numberOfItems: allEmoji.length,
-    itemListElement: initialEmoji.slice(0, 20).map((item, index) => ({
+    itemListElement: allEmoji.slice(0, 20).map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
@@ -35,42 +50,13 @@ export default function Page() {
   };
 
   return (
-    <div className="homepage-layout">
-      Prithwi singh
+    <div className="home-shell">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-
-      <aside className="homepage-sidebar hidden lg:block sticky top-20">
-        <AdSlot type="sidebar" />
-      </aside>
-
-      <div className="homepage-center">
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-          Emoji, Symbols &amp; Unicode — Copy and Paste
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1 mb-4">
-          Click any emoji to copy it to your clipboard. Build combos with the tray below.
-        </p>
-
-        <EmojiTray />
-
-        <section className="pt-[16px]">
-          <StaticCharacterGrid items={initialEmoji} gridId="all-emoji-grid" />
-        </section>
-
-        <RemainingEmojiSection initialCount={INITIAL_COUNT} />
-
-        <div className="mt-8">
-          <AdSlot type="banner" />
-        </div>
-      </div>
-
-      <aside className="homepage-sidebar hidden lg:block sticky top-20">
-        <AdSlot type="sidebar" />
-      </aside>
+      <h1 className="home-title">Emoji, Symbols &amp; Unicode — Copy and Paste</h1>
+      <EmojiPicker sections={sections} />
     </div>
   );
 }
-

@@ -52,8 +52,8 @@ export function NavbarClient() {
               className={cn(
                 "flex h-10 items-center rounded-lg px-3 text-[15px] outline-none transition-colors",
                 active
-                  ? "font-semibold text-[#059669]"
-                  : "font-medium text-[#65676d] hover:bg-[#f6f6f7] hover:text-[#171719]"
+                  ? "font-semibold text-accent-text"
+                  : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
               {label}
@@ -69,8 +69,8 @@ export function NavbarClient() {
           className={cn(
             "relative flex h-10 items-center gap-1.5 rounded-lg px-3 text-[15px] outline-none transition-colors",
             isCategoriesOpen || isCategoryActive
-              ? "font-semibold text-[#059669]"
-              : "font-medium text-[#65676d] hover:bg-[#f6f6f7] hover:text-[#171719]"
+              ? "font-semibold text-accent-text"
+              : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
           )}
         >
           <span>Categories</span>
@@ -83,7 +83,7 @@ export function NavbarClient() {
             )}
           />
           {(isCategoriesOpen || isCategoryActive) && (
-            <span className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-[#10b981]" />
+            <span className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-primary" />
           )}
         </button>
       </nav>
@@ -94,7 +94,7 @@ export function NavbarClient() {
           onClick={() => setIsMobileMenuOpen((prev) => !prev)}
           aria-label="Toggle navigation menu"
           aria-expanded={isMobileMenuOpen}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e1e1e4] bg-white text-[#55575e] transition-colors hover:bg-[#f6f6f7] hover:text-[#171719]"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
@@ -107,7 +107,7 @@ export function NavbarClient() {
       />
 
       {isMobileMenuOpen && (
-        <div className="border-t border-[#ededee] bg-white px-5 py-4 md:hidden fixed top-[68px] left-0 right-0 z-50 shadow-lg">
+        <div className="border-t border-border bg-background px-5 py-4 md:hidden absolute top-full left-0 right-0 z-50 shadow-lg">
           <nav className="flex flex-col gap-1">
             {MAIN_LINKS.map(({ href, label }) => {
               const active = pathname.startsWith(href);
@@ -120,8 +120,8 @@ export function NavbarClient() {
                   className={cn(
                     "flex h-11 items-center rounded-xl px-4 text-[15px]",
                     active
-                      ? "bg-[#ecfdf5] font-semibold text-[#059669]"
-                      : "font-medium text-[#55575e] hover:bg-[#f7f7f8]"
+                      ? "bg-accent-soft font-semibold text-accent-text"
+                      : "font-medium text-muted-foreground hover:bg-muted"
                   )}
                 >
                   {label}
@@ -137,8 +137,8 @@ export function NavbarClient() {
               className={cn(
                 "flex h-11 items-center justify-between rounded-xl px-4 text-[15px]",
                 isCategoriesOpen || isCategoryActive
-                  ? "bg-[#ecfdf5] font-semibold text-[#059669]"
-                  : "font-medium text-[#55575e] hover:bg-[#f7f7f8]"
+                  ? "bg-accent-soft font-semibold text-accent-text"
+                  : "font-medium text-muted-foreground hover:bg-muted"
               )}
             >
               <span>Categories</span>

@@ -1,4 +1,8 @@
-/** Fixed-size placeholder; the reserved dimensions prevent layout shift when an ad loads. */
+// Empty "Advertisement" boxes read as a broken page. Slots render only once an ad network is wired
+// up; at that point set NEXT_PUBLIC_ADS_ENABLED=true so the reserved space prevents layout shift.
+const ADS_ENABLED = process.env.NEXT_PUBLIC_ADS_ENABLED === "true";
+
+/** Fixed-size ad container; the reserved dimensions prevent layout shift when an ad loads. */
 export function AdSlot({
   type = "banner",
   className = "",
@@ -6,6 +10,8 @@ export function AdSlot({
   type?: "banner" | "sidebar" | "rectangle";
   className?: string;
 }) {
+  if (!ADS_ENABLED) return null;
+
   return (
     <div
       className={`ad-slot ad-slot-${type} ${className}`}
