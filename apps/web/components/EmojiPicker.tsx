@@ -30,7 +30,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { CharacterItem, SearchResult, TrayItem } from "@repo/types";
-import { activateCharacterButton } from "@/lib/copyActions";
+import { activateCharacterButton, copyAll } from "@/lib/copyActions";
 import { attachGridInteractions } from "@/lib/gridInteractions";
 import { loadEmojiIndex, loadSearchIndex } from "@/lib/searchIndex";
 import {
@@ -474,9 +474,19 @@ const RecentSection = memo(function RecentSection({ items }: { items: TrayItem[]
       <div className="picker-section__header">
         <h2 id="emoji-heading-recent">Recently copied</h2>
         {items.length > 0 && (
-          <button type="button" className="picker-section__action" onClick={clearRecent}>
-            Clear
-          </button>
+          <div className="picker-section__actions">
+            <button
+              type="button"
+              className="picker-section__action picker-section__action--primary"
+              onClick={() => copyAll(items)}
+              title="Copy every recently copied emoji at once"
+            >
+              Copy all
+            </button>
+            <button type="button" className="picker-section__action" onClick={clearRecent}>
+              Clear
+            </button>
+          </div>
         )}
       </div>
       {gridItems.length > 0 ? (

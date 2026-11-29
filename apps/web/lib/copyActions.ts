@@ -30,8 +30,8 @@ export async function copyText(text: string) {
   else showToast("Couldn't access the clipboard", "error");
 }
 
-/** Copies every character collected in the combo tray as one string. */
-export async function copyCombo(items: TrayItem[]) {
+/** Copies a list of characters (the combo tray, "Recently copied") as one string, in order. */
+export async function copyAll(items: TrayItem[]) {
   if (items.length === 0) return;
   if (await copyToClipboard(items.map((i) => i.character).join(""))) {
     showToast(items.length === 1 ? `Copied ${items[0]!.character}` : `Copied all ${items.length} emoji`);
