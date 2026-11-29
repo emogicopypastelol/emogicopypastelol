@@ -6,7 +6,6 @@ import { kaomoji, kaomojiCategories } from "@repo/data";
 import { StaticCharacterGrid } from "@/components/StaticCharacterGrid";
 import { SearchToolbar } from "@/components/SearchToolbar";
 import { AdSlot } from "@/components/AdSlot";
-import { CategoryIcon } from "@/components/CategoryIcon";
 import { SITE_URL, pageMetadata } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -96,12 +95,6 @@ export default async function KaomojiCategoryPage({
       </nav>
 
       <div className="flex items-center gap-3.5 mb-2">
-        <CategoryIcon
-          slug={category.slug}
-          alt={category.name}
-          size={48}
-          className="w-12 h-12 p-1.5 rounded-xl bg-muted/40 border border-border/60"
-        />
         <h1 className="text-2xl sm:text-3xl font-bold">{category.name} Kaomoji</h1>
       </div>
       <p className="text-muted-foreground mb-6">
@@ -128,12 +121,6 @@ export default async function KaomojiCategoryPage({
               href={`/kaomoji/${cat.slug}`}
               className="flex items-center gap-2.5 p-3 rounded-lg border border-border hover:border-primary/40 hover:bg-card-hover transition-all group"
             >
-              <CategoryIcon
-                slug={cat.slug}
-                alt={cat.name}
-                size={24}
-                className="w-6 h-6 object-contain shrink-0"
-              />
               <span className="text-sm font-medium group-hover:text-primary transition-colors truncate">
                 {cat.name}
               </span>

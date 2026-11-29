@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { emojiCategories } from "@repo/data";
 import type { CharacterItem, Category } from "@repo/types";
-import { CategoryIcon } from "@/components/CategoryIcon";
 import { StaticCharacterGrid } from "@/components/StaticCharacterGrid";
 import { SearchToolbar } from "@/components/SearchToolbar";
 import { AdSlot } from "@/components/AdSlot";
@@ -82,12 +81,6 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
       </nav>
 
       <header className="category-hero mt-6 mb-6 flex items-center gap-3.5 rounded-2xl border border-border bg-card px-4 py-4 sm:px-5">
-        <CategoryIcon
-          slug={cat.slug}
-          alt={cat.name}
-          size={48}
-          className="w-12 h-12 p-1.5 rounded-xl bg-muted/40 border border-border/60"
-        />
         <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{cat.name} Emoji</h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -129,12 +122,6 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
               href={`/emoji/${rc.slug}`}
               className="flex items-center gap-2.5 p-3 rounded-lg border border-border hover:border-primary/40 hover:bg-card-hover transition-all group"
             >
-              <CategoryIcon
-                slug={rc.slug}
-                alt={rc.name}
-                size={24}
-                className="w-6 h-6 object-contain shrink-0"
-              />
               <span className="text-sm font-medium group-hover:text-primary transition-colors truncate">
                 {rc.name}
               </span>

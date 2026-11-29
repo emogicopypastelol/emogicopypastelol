@@ -3,12 +3,10 @@
 import { Fragment, useEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { ICON_MAP, FALLBACK_ICON } from "./CategoryIcon";
 
 interface CategoryColumn {
   title: string;
   viewAllHref: string;
-  headerSlug: string;
   items: { name: string; slug: string }[];
 }
 
@@ -16,7 +14,6 @@ const COLUMNS: CategoryColumn[] = [
   {
     title: "Emoji",
     viewAllHref: "/emoji",
-    headerSlug: "flags",
     items: [
       { name: "Smileys & Emotion", slug: "smileys-emotion" },
       { name: "People & Body", slug: "people-body" },
@@ -32,7 +29,6 @@ const COLUMNS: CategoryColumn[] = [
   {
     title: "Symbols",
     viewAllHref: "/symbols",
-    headerSlug: "stars",
     items: [
       { name: "Hearts", slug: "hearts" },
       { name: "Stars", slug: "stars" },
@@ -50,7 +46,6 @@ const COLUMNS: CategoryColumn[] = [
   {
     title: "Kaomoji",
     viewAllHref: "/kaomoji",
-    headerSlug: "cute",
     items: [
       { name: "Happy", slug: "happy" },
       { name: "Love", slug: "love" },
@@ -63,10 +58,6 @@ const COLUMNS: CategoryColumn[] = [
     ],
   },
 ];
-
-function getIconDef(slug: string) {
-  return ICON_MAP[slug] ?? FALLBACK_ICON;
-}
 
 export function CategoryMegaMenu({
   isOpen,
@@ -180,8 +171,6 @@ export function CategoryMegaMenu({
 
           <div className="flex flex-col md:flex-row">
             {COLUMNS.map((column, colIdx) => {
-              const headerDef = getIconDef(column.headerSlug);
-              const HeaderIcon = headerDef.icon;
               return (
                 <Fragment key={column.title}>
                   {colIdx > 0 && (
@@ -195,16 +184,9 @@ export function CategoryMegaMenu({
                     style={{ padding: "0 14px" }}
                   >
                     <div className="flex items-center justify-between pb-2 mb-1.5 border-b border-border">
-                      <div className="flex items-center gap-2.5">
-                        <div
-                          className={`w-[28px] h-[28px] rounded-full flex items-center justify-center shrink-0 ${headerDef.bg} ${headerDef.fg}`}
-                        >
-                          <HeaderIcon size={16} className="stroke-[2.2]" />
-                        </div>
-                        <h3 className="text-[15px] font-bold tracking-[-0.01em] text-foreground">
-                          {column.title}
-                        </h3>
-                      </div>
+                      <h3 className="text-[15px] font-bold tracking-[-0.01em] text-foreground">
+                        {column.title}
+                      </h3>
                       <Link
                         href={column.viewAllHref}
                         onClick={onClose}
@@ -217,8 +199,6 @@ export function CategoryMegaMenu({
 
                     <div className="flex flex-col">
                       {column.items.map((item) => {
-                        const itemDef = getIconDef(item.slug);
-                        const ItemIcon = itemDef.icon;
                         const href = `${column.viewAllHref}/${item.slug}`;
                         return (
                           <Link
@@ -227,16 +207,9 @@ export function CategoryMegaMenu({
                             onClick={onClose}
                             className="flex items-center justify-between h-[30px] px-1 -mx-1 rounded-lg hover:bg-muted transition-colors duration-150 group"
                           >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <div
-                                className={`w-[28px] h-[28px] rounded-full flex items-center justify-center shrink-0 ${itemDef.bg} ${itemDef.fg}`}
-                              >
-                                <ItemIcon size={15} className="stroke-[2.2]" />
-                              </div>
-                              <span className="text-[14px] leading-none font-normal text-muted-foreground group-hover:text-foreground transition-colors truncate">
-                                {item.name}
-                              </span>
-                            </div>
+                            <span className="text-[14px] leading-none font-normal text-muted-foreground group-hover:text-foreground transition-colors truncate">
+                              {item.name}
+                            </span>
                             <ChevronRight
                               size={14}
                               className="text-border group-hover:text-muted-foreground group-hover:translate-x-0.5 transition-all duration-150 shrink-0 ml-2"

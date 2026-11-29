@@ -638,7 +638,6 @@ function PreviewStrip({ register }: { register: (setter: (preview: Preview | nul
             <EmojiGlyph character={preview.character} name={preview.name} />
           </span>
           <span className="picker-preview__name">{preview.name}</span>
-          <code className="picker-preview__code">:{preview.id.replace(/^sym-/, "").replace(/-/g, "_")}:</code>
         </>
       ) : (
         <span className="picker-preview__hint">

@@ -266,14 +266,9 @@
 
 .picker-preview__name {
   color: var(--color-foreground);
-  font-weight: 600;
+  font-weight: 400;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.picker-preview__code {
-  font-size: 0.75rem;
-  color: var(--color-muted-foreground);
 }
 
 .picker-preview__hint kbd,

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { symbolCategories, symbols } from "@repo/data";
-import { CategoryIcon } from "@/components/CategoryIcon";
 import { AdSlot } from "@/components/AdSlot";
 import { SITE_URL, pageMetadata } from "@/lib/site";
 
@@ -81,12 +80,6 @@ export default function SymbolsPage() {
           >
             <div>
               <div className="flex items-start gap-3.5">
-                <CategoryIcon
-                  slug={cat.slug}
-                  alt={cat.name}
-                  size={44}
-                  className="w-11 h-11 p-1.5 rounded-xl bg-muted/40 border border-border/60 group-hover:scale-105 group-hover:border-primary/40 transition-all"
-                />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <h2 className="text-base font-semibold group-hover:text-primary transition-colors truncate">
