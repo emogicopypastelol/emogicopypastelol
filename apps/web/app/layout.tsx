@@ -7,6 +7,7 @@ import { AppOverlays } from "@/components/AppOverlays";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_URL } from "@/lib/site";
+import { GLYPH_WARMUP_SCRIPT } from "@/lib/glyphWarmup";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -69,6 +70,10 @@ export const metadata: Metadata = {
   },
 };
 
+// Vercel Web Analytics must be enabled for the project, or its script 404s (a console error that
+// costs Lighthouse Best Practices points). Set NEXT_PUBLIC_VERCEL_ANALYTICS=1 once it is.
+const ANALYTICS_ENABLED = process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === "1";
+
 // Runs before first paint so the homepage reserves the "Recently copied" row only for visitors who
 // have recents (no layout shift for them, no empty row for everyone else).
 const HAS_RECENT_SCRIPT = `try{var s=localStorage,r=JSON.parse(s.getItem("copypaste:recent")||s.getItem("copypaste:tray")||"[]");if(r.length)document.documentElement.setAttribute("data-has-recent","")}catch(e){}`;
@@ -83,6 +88,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: HAS_RECENT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: GLYPH_WARMUP_SCRIPT }} />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" />
         <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
       </head>
@@ -112,7 +118,7 @@ export default function RootLayout({
             }),
           }}
         />
-        <Analytics />
+        {ANALYTICS_ENABLED && <Analytics />}
         <SpeedInsights />
       </body>
     </html>

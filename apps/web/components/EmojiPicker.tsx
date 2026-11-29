@@ -31,7 +31,10 @@ import {
 } from "lucide-react";
 import type { CharacterItem, SearchResult, TrayItem } from "@repo/types";
 import { activateCharacterButton, copyAll } from "@/lib/copyActions";
+import { shouldRenderTwemoji } from "@/lib/flags";
+import { warmGlyphs } from "@/lib/glyphWarmup";
 import { attachGridInteractions } from "@/lib/gridInteractions";
+import { applySkinTone } from "@/lib/skinTone";
 import { loadEmojiIndex, loadSearchIndex } from "@/lib/searchIndex";
 import {
   clearRecent,
@@ -95,6 +98,12 @@ const nextIdle = () =>
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** The characters a grid will draw with the emoji font (Twemoji images need no warm-up). */
+const nativeGlyphs = (items: { character: string; skinToneSupport?: GridItem["skinToneSupport"] }[], tone: number) =>
+  items
+    .map((item) => (item.skinToneSupport ? applySkinTone(item.character, tone) : item.character))
+    .filter((character) => !shouldRenderTwemoji(character));
+
 /** "thumbs-up" → "Thumbs up"; recents only store the character and its id. */
 const nameFromId = (id: string) => {
   const words = id.replace(/^sym-/, "").replace(/-/g, " ");
@@ -123,6 +132,8 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
   const navRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const searchPromiseRef = useRef<Promise<void> | null>(null);
+  /** Categories still to be filled, in order. */
+  const fillQueueRef = useRef<string[]>([]);
   const setPreviewRef = useRef<(preview: Preview | null) => void>(() => {});
 
   const searching = query.trim().length > 0;
@@ -134,9 +145,17 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
       setRecent(items);
       document.documentElement.toggleAttribute("data-has-recent", items.length > 0);
     };
-    syncRecent(getRecentItems());
+    // The row's height is already reserved, so waiting for warm glyphs shifts nothing.
+    let updated = false;
+    const initialRecent = getRecentItems();
+    void warmGlyphs(nativeGlyphs(initialRecent, 0)).then(() => {
+      if (!updated) syncRecent(initialRecent);
+    });
     setSkinToneState(getSkinTone());
-    const offRecent = onStorageEvent<TrayItem[]>(RECENT_UPDATED_EVENT, syncRecent);
+    const offRecent = onStorageEvent<TrayItem[]>(RECENT_UPDATED_EVENT, (items) => {
+      updated = true;
+      syncRecent(items);
+    });
     const offTone = onStorageEvent<number>(SKIN_TONE_EVENT, setSkinToneState);
     return () => {
       offRecent();
@@ -144,11 +163,13 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
     };
   }, []);
 
-  // Fill the remaining categories without one long main-thread task. Big categories go in
-  // chunks: laying out hundreds of first-seen emoji glyphs in one frame costs ~1ms each.
+  // Fill the remaining categories without long main-thread tasks: each category's glyphs are
+  // warmed off the main thread first (see lib/glyphWarmup), then its tiles go in, in chunks.
+  // A category the user jumps to moves to the front of the queue.
   useEffect(() => {
     let cancelled = false;
-    const pending = new Set(initialSections.filter((s) => s.items.length === 0).map((s) => s.slug));
+    const queue = initialSections.filter((s) => s.items.length === 0).map((s) => s.slug);
+    fillQueueRef.current = queue;
     loadEmojiIndex().then(async (all) => {
       const byCategory = new Map<string, GridItem[]>();
       for (const item of all) {
@@ -156,8 +177,10 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
         list.push(item);
         byCategory.set(item.category, list);
       }
-      for (const [slug, items] of byCategory) {
-        if (!pending.has(slug)) continue;
+      const tone = getSkinTone();
+      for (let slug = queue.shift(); slug !== undefined; slug = queue.shift()) {
+        const items = byCategory.get(slug) ?? [];
+        await warmGlyphs(nativeGlyphs(items, tone));
         for (let end = FILL_CHUNK; ; end += FILL_CHUNK) {
           await nextIdle();
           if (cancelled) return;
@@ -361,7 +384,12 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
     e.preventDefault();
     setQuery("");
     setActiveSlug(slug);
-    if (!allLoaded) setPendingJump(slug);
+    if (!allLoaded) {
+      setPendingJump(slug);
+      const queue = fillQueueRef.current;
+      const queued = queue.indexOf(slug);
+      if (queued > 0) queue.unshift(...queue.splice(queued, 1));
+    }
     requestAnimationFrame(() => scrollToSection(slug));
   }
 
