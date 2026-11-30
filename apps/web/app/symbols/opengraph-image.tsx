@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { SITE_HOST } from "@/lib/site";
 import { loadOgFonts } from "@/lib/ogFonts";
 import { symbolCategories } from "@repo/data";
 
@@ -74,7 +75,7 @@ export default async function OpenGraphImage() {
             paddingTop: "20px",
           }}
         >
-          emogilol.vercel.app/symbols
+          {`${SITE_HOST}/symbols`}
         </div>
       </div>
     ),

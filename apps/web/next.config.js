@@ -9,6 +9,13 @@ const nextConfig = {
   },
   headers: async () => [
     {
+      // Vercel deployment and branch URLs (…-emogicopypastelol-1420.vercel.app) serve the same pages
+      // as the production host. Keep them out of search results so they never compete with it.
+      source: "/:path*",
+      has: [{ type: "host", value: "(?<deployment>.+)-emogicopypastelol-1420\\.vercel\\.app" }],
+      headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+    },
+    {
       source: "/:all*(svg|jpg|png|webp|woff|woff2|ico)",
       headers: [
         {

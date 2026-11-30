@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { SITE_HOST } from "@/lib/site";
 import { emojiCategories } from "@repo/data";
 
 export const runtime = "nodejs";
@@ -71,7 +72,7 @@ export default function OpenGraphImage() {
             paddingTop: "20px",
           }}
         >
-          emogilol.vercel.app/emoji
+          {`${SITE_HOST}/emoji`}
         </div>
       </div>
     ),

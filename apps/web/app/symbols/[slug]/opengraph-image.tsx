@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { SITE_HOST } from "@/lib/site";
 import { loadOgFonts } from "@/lib/ogFonts";
 import { getSeoPage } from "@/data/seo-pages";
 import { renderSeoPageOgImage } from "@/lib/nicheOgImage";
@@ -89,7 +90,7 @@ export default async function OpenGraphImage({
               paddingTop: "20px",
             }}
           >
-            {`emogilol.vercel.app/symbols/${slug}`}
+            {`${SITE_HOST}/symbols/${slug}`}
           </div>
         </div>
       ),
@@ -147,7 +148,7 @@ export default async function OpenGraphImage({
             paddingTop: "20px",
           }}
         >
-          {`emogilol.vercel.app/symbols/${slug}`}
+          {`${SITE_HOST}/symbols/${slug}`}
         </div>
       </div>
     ),

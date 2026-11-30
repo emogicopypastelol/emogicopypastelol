@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { SITE_HOST } from "@/lib/site";
 import { loadOgFonts } from "@/lib/ogFonts";
 
 export const runtime = "nodejs";
@@ -97,7 +98,7 @@ export default async function OpenGraphImage() {
             paddingTop: "20px",
           }}
         >
-          emogilol.vercel.app
+          {`${SITE_HOST}`}
         </div>
       </div>
     ),

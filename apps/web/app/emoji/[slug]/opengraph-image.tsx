@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { SITE_HOST } from "@/lib/site";
 import { emojiCategories } from "@repo/data";
 import { getEmojiBySlug, getEmojiByCategory } from "@/lib/data";
 
@@ -87,7 +88,7 @@ export default async function OpenGraphImage({
               paddingTop: "20px",
             }}
           >
-            {`emogilol.vercel.app/emoji/${slug}`}
+            {`${SITE_HOST}/emoji/${slug}`}
           </div>
         </div>
       ),
@@ -146,7 +147,7 @@ export default async function OpenGraphImage({
             paddingTop: "20px",
           }}
         >
-          {`emogilol.vercel.app/emoji/${slug}`}
+          {`${SITE_HOST}/emoji/${slug}`}
         </div>
       </div>
     ),

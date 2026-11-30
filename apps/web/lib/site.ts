@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 
-/** Canonical origin for every absolute URL (canonical, sitemap, robots, JSON-LD, OG). No trailing slash. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://emogilol.vercel.app").replace(/\/+$/, "");
+/**
+ * Canonical origin for every absolute URL (canonical, sitemap, robots, JSON-LD, OG). No trailing slash.
+ * Set NEXT_PUBLIC_SITE_URL in Vercel when the site moves to its own domain; the fallback is the
+ * production host that serves the site today.
+ */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://emogicopypastelol-dldo.vercel.app").replace(/\/+$/, "");
+/** "example.com": shown as the site address on OG images. */
+export const SITE_HOST = new URL(SITE_URL).host;
 export const SITE_NAME = "CopyPaste Unicode";
 
 /**
