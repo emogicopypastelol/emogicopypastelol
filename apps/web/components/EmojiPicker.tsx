@@ -401,6 +401,8 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
             section={section}
             skinTone={skinTone}
             eagerImages={index === 0 ? EAGER_IMAGES : 0}
+            // Only categories filled in here, never the server-rendered one (see globals.css).
+            skippable={section.items.length > 0 && initialSections[index]?.items.length === 0}
             failed={indexFailed && section.items.length === 0}
           />
         ))}
@@ -422,11 +424,14 @@ const CategorySection = memo(function CategorySection({
   section,
   skinTone,
   eagerImages,
+  skippable,
   failed,
 }: {
   section: PickerSection;
   skinTone: number;
   eagerImages: number;
+  /** Skip rendering while far offscreen (content-visibility: auto). */
+  skippable: boolean;
   failed: boolean;
 }) {
   const headingId = `emoji-heading-${section.slug}`;
@@ -436,7 +441,7 @@ const CategorySection = memo(function CategorySection({
       data-section={section.slug}
       className={[
         "picker-section picker-section--sized",
-        section.items.length > 0 && "picker-section--skippable",
+        skippable && "picker-section--skippable",
         section.filling && "picker-section--filling",
       ]
         .filter(Boolean)

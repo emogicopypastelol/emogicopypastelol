@@ -321,11 +321,13 @@
   );
 }
 
-/* Only categories that have tiles skip rendering. content-visibility: auto always remembers the
-   last rendered height, and an empty category rendered during the first layout (before the grid
-   is measured) would keep a height from the default values, hundreds of pixels off; a category-bar
-   jump then lands short once the sections it scrolls past render at their real size. An empty
-   category is only a heading and a sized placeholder, so it's cheap to lay out anyway. */
+/* Only categories filled in on the client skip rendering (EmojiPicker adds this class in the same
+   render that inserts their tiles, after the grid has been measured). Not the server-rendered first
+   category: until the grid is measured, its estimate uses default values hundreds of pixels off, and
+   it's on screen, so laying it out at that size even for a frame, or switching this on later, shows
+   up as a layout shift. Not empty categories either: content-visibility: auto always remembers the
+   last rendered height, and one remembered from before the grid was measured makes category-bar
+   jumps land short. An empty category is just a heading and a sized placeholder, cheap to lay out. */
 .picker-section--skippable {
   content-visibility: auto;
   contain-intrinsic-size: auto var(--section-h);
