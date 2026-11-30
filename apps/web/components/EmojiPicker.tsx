@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
 } from "react";
@@ -35,7 +36,7 @@ import { warmGlyphs } from "@/lib/glyphWarmup";
 import { loadEmojiIndex, loadSearchIndex } from "@/lib/searchIndex";
 import { getSkinTone, onStorageEvent, SKIN_TONE_EVENT } from "@/lib/storage";
 import { useSearchShortcut } from "@/lib/useSearchShortcut";
-import { EmojiGrid, type GridItem } from "./EmojiGrid";
+import { EAGER_IMAGES, EmojiGrid, type GridItem } from "./EmojiGrid";
 import { SkinTonePicker } from "./SkinTonePicker";
 import {
   ensureTabStop,
@@ -58,6 +59,8 @@ export interface PickerSection {
   name: string;
   count: number;
   items: GridItem[];
+  /** A grid rendered by the server (a Server Component). Such a section is never filled here. */
+  grid?: ReactNode;
   /** Set while a category's tiles are still being added in chunks. */
   filling?: boolean;
 }
@@ -65,7 +68,6 @@ export interface PickerSection {
 type SearchFn = (items: CharacterItem[], query: string, limit?: number) => SearchResult[];
 
 const MAX_RESULTS = 120;
-const EAGER_IMAGES = 24;
 /** Must match the `gap` of .character-grid in globals.css. */
 const GRID_GAP_PX = 2;
 /** Tiles added per idle slot while a category streams in. */
@@ -147,7 +149,7 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
     let cancelled = false;
     let running = false;
     let byCategory: Map<string, GridItem[]> | null = null;
-    const waiting = new Set(initialSections.filter((s) => s.items.length === 0).map((s) => s.slug));
+    const waiting = new Set(initialSections.filter((s) => s.items.length === 0 && !s.grid).map((s) => s.slug));
     const queue: string[] = [];
 
     const fill = async () => {
@@ -207,18 +209,12 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
       if (section) observer.observe(section);
     }
 
-    // Fetch the index once the page has loaded, so a category can fill the moment it's needed.
-    const prefetch = () => {
-      if ("requestIdleCallback" in window) requestIdleCallback(() => void loadEmojiIndex(), { timeout: 2000 });
-      else setTimeout(() => void loadEmojiIndex(), 1000);
-    };
-    if (document.readyState === "complete") prefetch();
-    else window.addEventListener("load", prefetch, { once: true });
+    // The emoji index is not prefetched: it's fetched (once, cached in lib/searchIndex) when a
+    // category nears the viewport, the category bar jumps to one, or the search box is used.
 
     return () => {
       cancelled = true;
       observer.disconnect();
-      window.removeEventListener("load", prefetch);
     };
   }, []);
 
@@ -231,6 +227,14 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
     const root = rootRef.current;
     const toolbar = toolbarRef.current;
     if (!root || !toolbar) return;
+    // Observing `root` re-runs this on every fill chunk; only write when a value changed, so an
+    // unchanged measurement doesn't invalidate style and layout again.
+    const written = new Map<string, string>();
+    const write = (name: string, value: string) => {
+      if (written.get(name) === value) return;
+      written.set(name, value);
+      root.style.setProperty(name, value);
+    };
     const observer = new ResizeObserver(() => {
       // Read everything first, then write, so this costs at most one layout.
       const sticky = toolbar.offsetHeight + 8;
@@ -243,11 +247,11 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
       // Everything but the rows; the grid has one gap fewer than it has rows.
       const chrome = section && grid ? section.getBoundingClientRect().height - grid.getBoundingClientRect().height - GRID_GAP_PX : 0;
 
-      root.style.setProperty("--picker-sticky-offset", `${sticky}px`);
+      write("--picker-sticky-offset", `${sticky}px`);
       if (cols > 0 && row > GRID_GAP_PX) {
-        root.style.setProperty("--picker-cols", String(cols));
-        root.style.setProperty("--picker-row", `${row}px`);
-        root.style.setProperty("--picker-section-chrome", `${chrome}px`);
+        write("--picker-cols", String(cols));
+        write("--picker-row", `${row}px`);
+        write("--picker-section-chrome", `${chrome}px`);
       }
     });
     observer.observe(toolbar);
@@ -259,7 +263,7 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
   useEffect(() => {
     if (!pendingJump) return;
     const target = sections.find((s) => s.slug === pendingJump);
-    const ready = !target || (target.items.length > 0 && !target.filling);
+    const ready = !target || target.grid != null || (target.items.length > 0 && !target.filling);
     if (!ready && !indexFailed) return;
     scrollToSection(pendingJump);
     setPendingJump(null);
@@ -317,7 +321,7 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
     setQuery("");
     setActiveSlug(slug);
     const target = sections.find((s) => s.slug === slug);
-    if (target && (target.items.length === 0 || target.filling)) {
+    if (target && target.grid == null && (target.items.length === 0 || target.filling)) {
       setPendingJump(slug);
       requestFillRef.current(slug, true);
     }
@@ -403,7 +407,7 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
             eagerImages={index === 0 ? EAGER_IMAGES : 0}
             // Only categories filled in here, never the server-rendered one (see globals.css).
             skippable={section.items.length > 0 && initialSections[index]?.items.length === 0}
-            failed={indexFailed && section.items.length === 0}
+            failed={indexFailed && section.items.length === 0 && section.grid == null}
           />
         ))}
       </div>
@@ -455,7 +459,9 @@ const CategorySection = memo(function CategorySection({
           {section.count} emoji →
         </Link>
       </div>
-      {section.items.length > 0 ? (
+      {section.grid != null ? (
+        section.grid
+      ) : section.items.length > 0 ? (
         <EmojiGrid items={section.items} skinTone={skinTone} eagerImages={eagerImages} roving />
       ) : (
         <p className={failed ? "picker-status" : "picker-status picker-status--loading"}>

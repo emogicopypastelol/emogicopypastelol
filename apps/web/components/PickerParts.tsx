@@ -33,6 +33,22 @@ const ARROW_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "
 
 export const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/**
+ * Runs `callback` just after the next frame is painted, when layout is already up to date, so
+ * measuring there doesn't force a synchronous layout (as reading it in an effect right after a
+ * commit does). Returns a cancel function.
+ */
+function afterNextPaint(callback: () => void): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const frame = requestAnimationFrame(() => {
+    timer = setTimeout(callback, 0);
+  });
+  return () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+  };
+}
+
 export function scrollToSection(slug: string) {
   document.getElementById(sectionId(slug))?.scrollIntoView({
     behavior: prefersReducedMotion() ? "auto" : "smooth",
@@ -169,10 +185,12 @@ export function useScrollSpy(
     const onScroll = () => {
       frame ||= requestAnimationFrame(update);
     };
-    update();
+    // Not synchronously: right after hydration that read forced a layout of the whole picker.
+    const cancelInitial = afterNextPaint(update);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      cancelInitial();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
@@ -187,8 +205,11 @@ export function useActiveNavInView(navRef: RefObject<HTMLElement | null>, active
     const nav = navRef.current;
     const item = nav?.querySelector<HTMLElement>(`[data-nav="${activeSlug}"]`);
     if (!nav || !item) return;
-    const outOfView = item.offsetLeft < nav.scrollLeft || item.offsetLeft + item.offsetWidth > nav.scrollLeft + nav.clientWidth;
-    if (outOfView) nav.scrollTo({ left: item.offsetLeft - (nav.clientWidth - item.offsetWidth) / 2, behavior: "smooth" });
+    // Measured after paint, not in the effect itself, so it never forces a layout.
+    return afterNextPaint(() => {
+      const outOfView = item.offsetLeft < nav.scrollLeft || item.offsetLeft + item.offsetWidth > nav.scrollLeft + nav.clientWidth;
+      if (outOfView) nav.scrollTo({ left: item.offsetLeft - (nav.clientWidth - item.offsetWidth) / 2, behavior: "smooth" });
+    });
   }, [navRef, activeSlug]);
 }
 

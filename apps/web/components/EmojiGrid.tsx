@@ -5,6 +5,9 @@ import { EmojiGlyph } from "./EmojiGlyph";
 
 export type GridItem = Pick<CharacterItem, "id" | "character" | "name" | "category" | "type" | "skinToneSupport">;
 
+/** Twemoji images loaded eagerly in a grid that starts in the first viewport. */
+export const EAGER_IMAGES = 24;
+
 /**
  * Plain buttons carrying data-* attributes; behaviour is attached once per container by
  * attachGridInteractions, so a 1,900-emoji grid has no per-tile state or listeners.

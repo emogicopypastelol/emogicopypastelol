@@ -3,7 +3,7 @@ import Link from "next/link";
 import { emojiCategories } from "@repo/data";
 import { getAllEmoji, getEmojiByCategory } from "@/lib/data";
 import { EmojiPicker, type PickerSection } from "@/components/EmojiPicker";
-import type { GridItem } from "@/components/EmojiGrid";
+import { EAGER_IMAGES, EmojiGrid } from "@/components/EmojiGrid";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { PRIMARY_NAV } from "@/lib/navigation";
 import { HUBS, getSeoPagesByHub } from "@/data/seo-pages";
@@ -16,26 +16,21 @@ export const metadata: Metadata = {
   },
 };
 
-// Only what a tile needs: the server-rendered first section is serialized into the page.
-const toGridItem = ({ id, character, name, category, skinToneSupport }: GridItem): GridItem => ({
-  id,
-  character,
-  name,
-  category,
-  ...(skinToneSupport && { skinToneSupport }),
-});
-
 export default function Page() {
   const allEmoji = getAllEmoji();
 
-  // The first category is in the HTML for an instant first paint; the rest load right after.
+  // The first category is in the HTML for an instant first paint; the rest load when needed.
+  // Its grid is a Server Component, so hydration only attaches to its 168 tiles instead of
+  // re-running EmojiGrid/EmojiGlyph for each one. It never needs client state: no emoji in the
+  // first category (Smileys) supports skin tones.
   const sections: PickerSection[] = emojiCategories.map((category, index) => {
     const items = getEmojiByCategory(category.slug);
     return {
       slug: category.slug,
       name: category.name,
       count: items.length,
-      items: index === 0 ? items.map(toGridItem) : [],
+      items: [],
+      ...(index === 0 && { grid: <EmojiGrid items={items} eagerImages={EAGER_IMAGES} roving /> }),
     };
   });
 

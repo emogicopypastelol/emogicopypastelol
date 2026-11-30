@@ -6,6 +6,15 @@ const nextConfig = {
   reactStrictMode: true,
   experimental: {
     optimizePackageImports: ["lucide-react"],
+    // CSS arrives in the HTML instead of a render-blocking <link> (helps first-visit LCP).
+    inlineCss: true,
+  },
+  turbopack: {
+    resolveAlias: {
+      // Drop Next's always-included legacy polyfills; see lib/noop-polyfill-module.js.
+      "../build/polyfills/polyfill-module": "./lib/noop-polyfill-module.js",
+      "next/dist/build/polyfills/polyfill-module": "./lib/noop-polyfill-module.js",
+    },
   },
   redirects: async () => [
     { source: "/privacy", destination: "/privacy-policy", permanent: true },
