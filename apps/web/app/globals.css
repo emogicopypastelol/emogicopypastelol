@@ -205,7 +205,9 @@
   font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  /* Background only: the scroll-spy recolours items during load, and a colour transition
+     can't run on the compositor (Lighthouse's "non-composited animations"). */
+  transition: background-color 0.15s ease;
 }
 
 .picker-nav__item:hover {
