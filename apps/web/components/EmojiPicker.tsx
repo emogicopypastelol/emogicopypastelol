@@ -58,6 +58,8 @@ export interface PickerSection {
   name: string;
   count: number;
   items: GridItem[];
+  /** Set while a category's tiles are still being added in chunks. */
+  filling?: boolean;
 }
 
 type SearchFn = (items: CharacterItem[], query: string, limit?: number) => SearchResult[];
@@ -66,8 +68,10 @@ const MAX_RESULTS = 120;
 const EAGER_IMAGES = 24;
 /** Must match the `gap` of .character-grid in globals.css. */
 const GRID_GAP_PX = 2;
-/** Tiles added per idle slot while the remaining categories stream in. */
+/** Tiles added per idle slot while a category streams in. */
 const FILL_CHUNK = 80;
+/** How far below the viewport a category starts filling, so it's usually ready before it's seen. */
+const FILL_AHEAD = "0px 0px 400px 0px";
 
 const NAV: { slug: string; label: string; icon: LucideIcon }[] = [
   { slug: RECENT_SLUG, label: "Recent", icon: Clock },
@@ -88,14 +92,24 @@ const nextIdle = () =>
     else setTimeout(resolve, 16);
   });
 
+const groupByCategory = (all: CharacterItem[]) => {
+  const byCategory = new Map<string, GridItem[]>();
+  for (const item of all) {
+    const list = byCategory.get(item.category) ?? [];
+    list.push(item);
+    byCategory.set(item.category, list);
+  }
+  return byCategory;
+};
+
 /**
  * The homepage emoji picker: sticky search + category bar, recently copied row and every
- * category as a labelled section. The first category is server-rendered; the rest stream in
- * from the emoji index right after load, one section per idle slot.
+ * category as a labelled section. The first category is server-rendered; each of the others
+ * streams in from the emoji index when it nears the viewport or the category bar jumps to it.
  */
 export function EmojiPicker({ sections: initialSections }: { sections: PickerSection[] }) {
   const [sections, setSections] = useState(initialSections);
-  const [allLoaded, setAllLoaded] = useState(false);
+  const [indexFailed, setIndexFailed] = useState(false);
   const recent = useRecentItems();
   const [skinTone, setSkinToneState] = useState(0);
   const [query, setQuery] = useState("");
@@ -109,8 +123,8 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
   const navRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const searchPromiseRef = useRef<Promise<void> | null>(null);
-  /** Categories still to be filled, in order. */
-  const fillQueueRef = useRef<string[]>([]);
+  /** Asks for a category's tiles; `first` puts it ahead of categories already waiting. */
+  const requestFillRef = useRef<(slug: string, first?: boolean) => void>(() => {});
   const { setPreviewRef, register: registerPreview } = usePreviewRegistry();
 
   const searching = query.trim().length > 0;
@@ -124,36 +138,87 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
     return onStorageEvent<number>(SKIN_TONE_EVENT, setSkinToneState);
   }, []);
 
-  // Fill the remaining categories without long main-thread tasks: each category's glyphs are
-  // warmed off the main thread first (see lib/glyphWarmup), then its tiles go in, in chunks.
-  // A category the user jumps to moves to the front of the queue.
+  // Categories are filled only when they're about to be seen: when one comes within FILL_AHEAD of
+  // the viewport, or the category bar jumps to it (that one goes first). Filling all ~1,700 tiles
+  // and their Twemoji images straight after load was the largest source of Total Blocking Time
+  // (half of it in mobile Lighthouse), mostly for tiles nobody scrolled to. Each category's glyphs
+  // are warmed off the main thread first (see lib/glyphWarmup), then its tiles go in, in chunks.
   useEffect(() => {
     let cancelled = false;
-    const queue = initialSections.filter((s) => s.items.length === 0).map((s) => s.slug);
-    fillQueueRef.current = queue;
-    loadEmojiIndex().then(async (all) => {
-      const byCategory = new Map<string, GridItem[]>();
-      for (const item of all) {
-        const list = byCategory.get(item.category) ?? [];
-        list.push(item);
-        byCategory.set(item.category, list);
+    let running = false;
+    let byCategory: Map<string, GridItem[]> | null = null;
+    const waiting = new Set(initialSections.filter((s) => s.items.length === 0).map((s) => s.slug));
+    const queue: string[] = [];
+
+    const fill = async () => {
+      if (running) return;
+      running = true;
+      if (!byCategory) {
+        const all = await loadEmojiIndex();
+        if (cancelled) return;
+        if (all.length === 0) {
+          setIndexFailed(true);
+          return;
+        }
+        byCategory = groupByCategory(all);
       }
-      const tone = getSkinTone();
       for (let slug = queue.shift(); slug !== undefined; slug = queue.shift()) {
         const items = byCategory.get(slug) ?? [];
-        await warmGlyphs(nativeGlyphs(items, tone));
+        await warmGlyphs(nativeGlyphs(items, getSkinTone()));
         for (let end = FILL_CHUNK; ; end += FILL_CHUNK) {
           await nextIdle();
           if (cancelled) return;
           const slice = end >= items.length ? items : items.slice(0, end);
-          setSections((prev) => prev.map((s) => (s.slug === slug ? { ...s, items: slice } : s)));
-          if (slice === items) break;
+          const filling = slice !== items;
+          setSections((prev) => prev.map((s) => (s.slug === slug ? { ...s, items: slice, filling } : s)));
+          if (!filling) break;
         }
       }
-      if (!cancelled) setAllLoaded(true);
-    });
+      running = false;
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const slug = (entry.target as HTMLElement).dataset.section;
+          if (entry.isIntersecting && slug) request(slug);
+        }
+      },
+      { rootMargin: FILL_AHEAD }
+    );
+
+    function request(slug: string, first = false) {
+      if (waiting.delete(slug)) {
+        const section = document.getElementById(sectionId(slug));
+        if (section) observer.unobserve(section);
+        if (first) queue.unshift(slug);
+        else queue.push(slug);
+        void fill();
+      } else if (first) {
+        // Already waiting behind others: move it to the front.
+        const at = queue.indexOf(slug);
+        if (at > 0) queue.unshift(...queue.splice(at, 1));
+      }
+    }
+
+    requestFillRef.current = request;
+    for (const slug of waiting) {
+      const section = document.getElementById(sectionId(slug));
+      if (section) observer.observe(section);
+    }
+
+    // Fetch the index once the page has loaded, so a category can fill the moment it's needed.
+    const prefetch = () => {
+      if ("requestIdleCallback" in window) requestIdleCallback(() => void loadEmojiIndex(), { timeout: 2000 });
+      else setTimeout(() => void loadEmojiIndex(), 1000);
+    };
+    if (document.readyState === "complete") prefetch();
+    else window.addEventListener("load", prefetch, { once: true });
+
     return () => {
       cancelled = true;
+      observer.disconnect();
+      window.removeEventListener("load", prefetch);
     };
   }, []);
 
@@ -188,12 +253,15 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
     return () => observer.disconnect();
   }, []);
 
-  // A jump made before every section was filled lands again once the layout above it is final.
+  // A jump to a category that wasn't filled yet lands again once it is, in case anything moved.
   useEffect(() => {
-    if (!allLoaded || !pendingJump) return;
+    if (!pendingJump) return;
+    const target = sections.find((s) => s.slug === pendingJump);
+    const ready = !target || (target.items.length > 0 && !target.filling);
+    if (!ready && !indexFailed) return;
     scrollToSection(pendingJump);
     setPendingJump(null);
-  }, [allLoaded, pendingJump]);
+  }, [sections, pendingJump, indexFailed]);
 
   const ensureSearch = useCallback(() => {
     searchPromiseRef.current ??= (async () => {
@@ -246,11 +314,10 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
     e.preventDefault();
     setQuery("");
     setActiveSlug(slug);
-    if (!allLoaded) {
+    const target = sections.find((s) => s.slug === slug);
+    if (target && (target.items.length === 0 || target.filling)) {
       setPendingJump(slug);
-      const queue = fillQueueRef.current;
-      const queued = queue.indexOf(slug);
-      if (queued > 0) queue.unshift(...queue.splice(queued, 1));
+      requestFillRef.current(slug, true);
     }
     requestAnimationFrame(() => scrollToSection(slug));
   }
@@ -332,7 +399,7 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
             section={section}
             skinTone={skinTone}
             eagerImages={index === 0 ? EAGER_IMAGES : 0}
-            failed={allLoaded && section.items.length === 0}
+            failed={indexFailed && section.items.length === 0}
           />
         ))}
       </div>
@@ -365,7 +432,7 @@ const CategorySection = memo(function CategorySection({
     <section
       id={sectionId(section.slug)}
       data-section={section.slug}
-      className="picker-section picker-section--sized"
+      className={`picker-section picker-section--sized${section.filling ? " picker-section--filling" : ""}`}
       style={{ "--count": section.count } as CSSProperties}
       aria-labelledby={headingId}
     >
