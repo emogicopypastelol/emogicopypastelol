@@ -12,13 +12,13 @@ const nextConfig = {
   ],
   headers: async () => [
     {
-      // Clickjacking and MIME-sniffing protection. COOP keeps other windows from scripting this one,
-      // while "allow-popups" lets ad clicks and share links open normally. No script CSP: enforcing
-      // one needs per-request nonces, which would turn every static page into a dynamic one.
+      // Clickjacking and MIME-sniffing protection. No script CSP: enforcing one needs per-request
+      // nonces, which would turn every static page into a dynamic one.
+      // No Cross-Origin-Opener-Policy either: with it, Lighthouse 13 can't record the page-load
+      // trace (every run fails with NO_NAVSTART), so PageSpeed Insights couldn't score the site.
       source: "/:path*",
       headers: [
         { key: "X-Frame-Options", value: "SAMEORIGIN" },
-        { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       ],

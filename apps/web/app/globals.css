@@ -312,13 +312,21 @@
 }
 
 /* ~1,900 tiles: offscreen categories skip style, layout and paint until they near the viewport.
-   Their height is estimated from the emoji count and the grid EmojiPicker measures
-   (--picker-cols/-row/-section-chrome); `auto` then remembers the real height once rendered. */
+   Their height is computed from the emoji count and the grid EmojiPicker measures
+   (--picker-cols/-row/-section-chrome), to within a pixel of the rendered height. */
 .picker-section--sized {
   --section-h: calc(
     round(up, var(--count, 100) / var(--picker-cols, 20), 1) * var(--picker-row, 54px) +
       var(--picker-section-chrome, 40px)
   );
+}
+
+/* Only categories that have tiles skip rendering. content-visibility: auto always remembers the
+   last rendered height, and an empty category rendered during the first layout (before the grid
+   is measured) would keep a height from the default values, hundreds of pixels off; a category-bar
+   jump then lands short once the sections it scrolls past render at their real size. An empty
+   category is only a heading and a sized placeholder, so it's cheap to lay out anyway. */
+.picker-section--skippable {
   content-visibility: auto;
   contain-intrinsic-size: auto var(--section-h);
 }

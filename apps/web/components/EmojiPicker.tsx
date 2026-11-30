@@ -238,8 +238,10 @@ export function EmojiPicker({ sections: initialSections }: { sections: PickerSec
       const cell = grid?.querySelector<HTMLElement>("button[data-char]");
       const section = grid?.closest<HTMLElement>(".picker-section");
       const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length : 0;
-      const row = cell ? cell.offsetHeight + GRID_GAP_PX : 0;
-      const chrome = section && grid ? section.offsetHeight - grid.offsetHeight : 0;
+      // Sub-pixel sizes: whole pixels drift by up to ~0.5px a row, ~10px over a category.
+      const row = cell ? cell.getBoundingClientRect().height + GRID_GAP_PX : 0;
+      // Everything but the rows; the grid has one gap fewer than it has rows.
+      const chrome = section && grid ? section.getBoundingClientRect().height - grid.getBoundingClientRect().height - GRID_GAP_PX : 0;
 
       root.style.setProperty("--picker-sticky-offset", `${sticky}px`);
       if (cols > 0 && row > GRID_GAP_PX) {
@@ -432,7 +434,13 @@ const CategorySection = memo(function CategorySection({
     <section
       id={sectionId(section.slug)}
       data-section={section.slug}
-      className={`picker-section picker-section--sized${section.filling ? " picker-section--filling" : ""}`}
+      className={[
+        "picker-section picker-section--sized",
+        section.items.length > 0 && "picker-section--skippable",
+        section.filling && "picker-section--filling",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       style={{ "--count": section.count } as CSSProperties}
       aria-labelledby={headingId}
     >
