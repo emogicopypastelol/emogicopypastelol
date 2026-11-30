@@ -8,7 +8,7 @@ import { SITE_URL, pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "Emoji Copy and Paste ❤️ 😀 🔥 — All Emoji Categories",
   description:
-    "Browse and copy all emoji organized by category. Smileys, hearts, animals, food, travel, activities, objects, symbols and flags. One click to copy and paste anywhere.",
+    "Browse and copy every emoji by category: smileys, hearts, animals, food, travel, objects, symbols and flags. One click to copy and paste anywhere.",
   socialTitle: "Emoji Copy and Paste — All Emoji Categories",
   socialDescription:
     "Browse and copy all emoji organized by category. Smileys, hearts, animals, food, travel, activities, objects, symbols and flags.",

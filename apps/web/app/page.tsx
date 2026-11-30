@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { emojiCategories } from "@repo/data";
 import { getAllEmoji, getEmojiByCategory } from "@/lib/data";
 import { EmojiPicker, type PickerSection } from "@/components/EmojiPicker";
 import type { GridItem } from "@/components/EmojiGrid";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { PRIMARY_NAV } from "@/lib/navigation";
+import { HUBS, getSeoPagesByHub } from "@/data/seo-pages";
+import { CollectionPills } from "@/components/niche/CollectionCards";
+import { JsonLd } from "@/components/JsonLd";
 
 export const metadata: Metadata = {
   alternates: {
@@ -34,6 +39,36 @@ export default function Page() {
     };
   });
 
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: SITE_NAME,
+        url: `${SITE_URL}/`,
+        description: "Search, discover, and copy emoji, symbols, kaomoji and Unicode characters.",
+        inLanguage: "en",
+        publisher: { "@type": "Organization", name: SITE_NAME, url: `${SITE_URL}/` },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/search?q={search_term_string}` },
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "ItemList",
+        name: "Main navigation",
+        itemListElement: PRIMARY_NAV.map((item, index) => ({
+          "@type": "SiteNavigationElement",
+          position: index + 1,
+          name: item.label,
+          url: `${SITE_URL}${item.href}`,
+        })),
+      },
+    ],
+  };
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -51,12 +86,28 @@ export default function Page() {
 
   return (
     <div className="home-shell">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={websiteJsonLd} />
+      <JsonLd data={jsonLd} />
       <h1 className="home-title">Emoji, Symbols &amp; Unicode — Copy and Paste</h1>
       <EmojiPicker sections={sections} />
+
+      <section className="home-collections" aria-labelledby="popular-collections">
+        <h2 id="popular-collections" className="niche-section__title">
+          Popular Collections
+        </h2>
+        <div className="mt-4 grid gap-6 md:grid-cols-3">
+          {(["invisible-text", "symbols", "kaomoji"] as const).map((hub) => (
+            <div key={hub}>
+              <h3 className="niche-group-label">
+                <Link href={HUBS[hub].path} className="hover:text-foreground">
+                  {HUBS[hub].name}
+                </Link>
+              </h3>
+              <CollectionPills pages={getSeoPagesByHub(hub)} />
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

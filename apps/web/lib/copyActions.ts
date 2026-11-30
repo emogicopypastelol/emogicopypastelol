@@ -30,6 +30,46 @@ export async function copyText(text: string) {
   else showToast("Couldn't access the clipboard", "error");
 }
 
+const FLASH_MS = 1200;
+const flashTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
+
+/**
+ * Marks a button as just-used for 1.2 s via `data-flash`; CSS draws the green border and the
+ * "Copied ✓" label from the attribute, so server-rendered cards need no React state.
+ */
+export function flashButton(el: HTMLElement, label = "Copied ✓") {
+  clearTimeout(flashTimers.get(el));
+  el.setAttribute("data-flash", label);
+  flashTimers.set(
+    el,
+    setTimeout(() => el.removeAttribute("data-flash"), FLASH_MS)
+  );
+}
+
+/**
+ * Copies text with the site's standard feedback: toast, optional "Recently copied" entry and a
+ * short "Copied ✓" state on the clicked element.
+ */
+export async function copyWithFeedback(
+  text: string,
+  {
+    el,
+    toast = `Copied ${text}`,
+    recent = true,
+    id = text,
+  }: { el?: HTMLElement | null; toast?: string; recent?: boolean; id?: string } = {}
+): Promise<boolean> {
+  const copied = await copyToClipboard(text);
+  if (copied) {
+    if (recent) recordRecent({ character: text, id });
+    showToast(toast);
+    if (el) flashButton(el);
+  } else {
+    showToast("Couldn't access the clipboard — select the text to copy it", "error");
+  }
+  return copied;
+}
+
 /** Copies a list of characters ("Recently copied") as one string, in order. */
 export async function copyAll(items: TrayItem[]) {
   if (items.length === 0) return;

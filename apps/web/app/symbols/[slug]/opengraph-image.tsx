@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 import { loadOgFonts } from "@/lib/ogFonts";
+import { getSeoPage } from "@/data/seo-pages";
+import { renderSeoPageOgImage } from "@/lib/nicheOgImage";
 import { symbolCategories, symbols } from "@repo/data";
 
 export const runtime = "nodejs";
@@ -18,6 +20,8 @@ export default async function OpenGraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const landing = getSeoPage("symbols", slug);
+  if (landing) return renderSeoPageOgImage(landing);
 
   const Logo = (
     <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>

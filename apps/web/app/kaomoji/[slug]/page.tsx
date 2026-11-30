@@ -7,9 +7,18 @@ import { StaticCharacterGrid } from "@/components/StaticCharacterGrid";
 import { SearchToolbar } from "@/components/SearchToolbar";
 import { AdSlot } from "@/components/AdSlot";
 import { SITE_URL, pageMetadata } from "@/lib/site";
+import { getSeoPage, getSeoPagesByHub, seoPagePath } from "@/data/seo-pages";
+import { NichePage } from "@/components/niche/NichePage";
 
+// Categories and landing pages (data/seo-pages) share this route. A landing page replaces a
+// category with the same slug: /kaomoji/shrug is the richer Shrug landing page, which includes
+// every kaomoji from the "Shrug & Meh" category.
 export async function generateStaticParams() {
-  return kaomojiCategories.map((cat) => ({ slug: cat.slug }));
+  const slugs = new Set([
+    ...kaomojiCategories.map((cat) => cat.slug),
+    ...getSeoPagesByHub("kaomoji").map((page) => page.slug),
+  ]);
+  return [...slugs].map((slug) => ({ slug }));
 }
 
 export const dynamicParams = false;
@@ -20,6 +29,16 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const landing = getSeoPage("kaomoji", slug);
+  if (landing) {
+    return pageMetadata({
+      title: landing.title,
+      absoluteTitle: true,
+      description: landing.description,
+      path: seoPagePath(landing),
+    });
+  }
+
   const category = kaomojiCategories.find((c) => c.slug === slug);
   if (!category) return {};
 
@@ -40,6 +59,9 @@ export default async function KaomojiCategoryPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const landing = getSeoPage("kaomoji", slug);
+  if (landing) return <NichePage page={landing} />;
+
   const category = kaomojiCategories.find((c) => c.slug === slug);
   if (!category) notFound();
 

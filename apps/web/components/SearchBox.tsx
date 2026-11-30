@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect, type KeyboardEvent, type ComponentType } from "react";
+import { useState, useRef, useCallback, useEffect, useEffectEvent, type KeyboardEvent, type ComponentType } from "react";
 import { Search, X, Loader2 } from "lucide-react";
 import type { CharacterItem, SearchResult } from "@repo/types";
 import { loadSearchIndex, getCachedSearchIndex } from "@/lib/searchIndex";
@@ -15,11 +15,14 @@ const MAX_RESULTS = 60;
 export function SearchBox({
   autoFocus = false,
   className = "",
+  initialQuery = "",
 }: {
   autoFocus?: boolean;
   className?: string;
+  /** Searched on mount, e.g. from /search?q=. Remount (key) to search a different query. */
+  initialQuery?: string;
 }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoadingIndex, setIsLoadingIndex] = useState(false);
   const [isLoadingSearch, setIsLoadingSearch] = useState(false);
@@ -48,6 +51,14 @@ export function SearchBox({
     inputRef.current?.focus();
     ensureIndexLoaded();
   }, [autoFocus, ensureIndexLoaded]);
+
+  const runInitialSearch = useEffectEvent(() => {
+    if (initialQuery.trim()) void handleSearch(initialQuery);
+  });
+
+  useEffect(() => {
+    runInitialSearch();
+  }, []);
 
   async function performSearch(value: string, items: CharacterItem[]) {
     setIsLoadingSearch(true);

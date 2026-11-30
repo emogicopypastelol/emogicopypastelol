@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = "https://emogilol.vercel.app";
+/** Canonical origin for every absolute URL (canonical, sitemap, robots, JSON-LD, OG). No trailing slash. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://emogilol.vercel.app").replace(/\/+$/, "");
 export const SITE_NAME = "CopyPaste Unicode";
 
 /**
@@ -10,12 +11,15 @@ export const SITE_NAME = "CopyPaste Unicode";
  */
 export function pageMetadata({
   title,
+  absoluteTitle = false,
   description,
   path,
   socialTitle = title,
   socialDescription = description,
 }: {
   title: string;
+  /** Use the title verbatim, without the layout's "| CopyPaste Unicode" suffix. */
+  absoluteTitle?: boolean;
   description: string;
   path: string;
   socialTitle?: string;
@@ -23,7 +27,7 @@ export function pageMetadata({
 }): Metadata {
   const url = `${SITE_URL}${path}`;
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     openGraph: {
       title: socialTitle,

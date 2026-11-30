@@ -45,7 +45,7 @@
   --radius-2xl: 1.25rem;
   --radius-full: 9999px;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -237,6 +237,23 @@
   .picker-nav__label {
     display: inline;
   }
+}
+
+/* Collection pickers (kaomoji, symbols…) have text-only categories, so labels always show. */
+.picker-nav--text .picker-nav__label {
+  display: inline;
+}
+
+/* A sub-group inside a section, e.g. "Brackets" under Gaming Clan Name Symbols. */
+.picker-group + .picker-group {
+  margin-top: 0.625rem;
+}
+
+.picker-group__label {
+  padding: 0 0.25rem 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-muted-foreground);
 }
 
 .picker-preview {
@@ -739,7 +756,7 @@ html:not([data-has-recent]) #emoji-section-recent {
 .character-row {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 48px;
+  grid-auto-columns: max-content;
   gap: 2px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -750,7 +767,14 @@ html:not([data-has-recent]) #emoji-section-recent {
 }
 
 .character-row .character-cell {
+  width: 48px;
   height: 48px;
+}
+
+/* Kaomoji and other wide items in Recently copied: a card as tall as the emoji tiles. */
+.character-row .kaomoji-cell {
+  height: 48px;
+  max-width: 14rem;
 }
 
 .character-cell {
@@ -883,6 +907,13 @@ html[data-tile-overlay] .character-cell:focus-visible {
   transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
+/* Invisible characters render as nothing, so their card shows the name instead. */
+.kaomoji-cell__blank {
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--color-muted-foreground);
+}
+
 .kaomoji-cell:hover {
   background-color: var(--color-muted);
   border-color: var(--color-border-hover);
@@ -1011,6 +1042,622 @@ html[data-tile-overlay] .character-cell:focus-visible {
   min-height: 250px;
 }
 
+/* ── Landing pages (components/niche) ──────────────────────── */
+/* Copied/added feedback: lib/copyActions flashButton sets data-flash for 1.2 s. The label is an
+   opaque overlay, so cards never change size. */
+.copy-flash {
+  position: relative;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.copy-flash[data-flash] {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+.copy-flash[data-flash]::after {
+  content: attr(data-flash);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-card));
+  color: var(--color-accent-text);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: fade-in 0.12s ease;
+}
+
+.niche-group-label {
+  margin-bottom: 0.5rem;
+  color: var(--color-muted-foreground);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.niche-card {
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+}
+
+.niche-section {
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+}
+
+@media (min-width: 640px) {
+  .niche-section {
+    padding: 1.5rem;
+  }
+}
+
+.niche-section__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.niche-step {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.niche-tip {
+  display: flex;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.niche-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.niche-badge--accent {
+  border-color: transparent;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.niche-badge--key {
+  background: var(--color-card);
+}
+
+/* Segmented toggles and filter pills share one look; aria-pressed marks the active one. */
+.niche-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-muted);
+}
+
+.niche-segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 38px;
+  padding: 0 0.8rem;
+  border-radius: var(--radius-md);
+  color: var(--color-muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.niche-segmented button[aria-pressed="true"] {
+  background: var(--color-card);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-sm);
+}
+
+.niche-segmented__hint {
+  font-size: 0.6875rem;
+  opacity: 0.7;
+}
+
+.niche-pills {
+  display: flex;
+  gap: 0.375rem;
+  margin-inline: -1rem;
+  padding: 0 1rem 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.niche-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.niche-pills button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 0.95rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-card);
+  color: var(--color-muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.niche-pills button:hover {
+  border-color: var(--color-border-hover);
+  color: var(--color-foreground);
+}
+
+.niche-pills button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.niche-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+}
+
+.niche-stepper button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-muted-foreground);
+}
+
+.niche-stepper button:disabled {
+  opacity: 0.35;
+}
+
+.niche-stepper input {
+  width: 3.25rem;
+  height: 44px;
+  border-inline: 1px solid var(--color-border);
+  background: transparent;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.niche-stepper input::-webkit-inner-spin-button,
+.niche-stepper input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.niche-input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--color-input);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+  color: var(--color-foreground);
+  /* 16px stops iOS Safari from zooming in on focus. */
+  font-size: 1rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.niche-input:focus {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+.niche-input--composer {
+  font-family: ui-sans-serif, system-ui, "Segoe UI", "Segoe UI Symbol", "Noto Sans", "Noto Sans Symbols 2", sans-serif;
+  font-size: 1.125rem;
+  resize: none;
+}
+
+.niche-composer {
+  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
+  box-shadow: var(--shadow-sm);
+}
+
+.niche-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.niche-copy-btn:hover {
+  background: var(--color-primary-hover);
+}
+
+.niche-copy-btn--inline {
+  width: auto;
+  min-height: 44px;
+}
+
+.niche-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.niche-secondary-btn:hover:not(:disabled) {
+  background: var(--color-muted);
+}
+
+.niche-secondary-btn:disabled {
+  opacity: 0.45;
+}
+
+.niche-link-btn {
+  min-height: 32px;
+  padding: 0 0.5rem;
+  color: var(--color-accent-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Invisible text */
+.invisible-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+}
+
+.invisible-card--recommended {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+  box-shadow: var(--shadow-sm);
+}
+
+.invisible-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 56px;
+  padding: 0.5rem;
+  overflow: hidden;
+  border: 2px dashed var(--color-border-hover);
+  border-radius: var(--radius-lg);
+  color: var(--color-muted-foreground);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.5rem;
+  white-space: pre;
+}
+
+.invisible-preview__fill {
+  min-width: 0.5ch;
+  border-radius: 4px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-accent-soft),
+    var(--color-accent-soft) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  outline: 1px solid color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+.invisible-preview__zero {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+.niche-blank-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 2rem;
+  border: 2px dashed var(--color-border-hover);
+  border-radius: var(--radius-md);
+  color: var(--color-muted-foreground);
+  font-size: 0.875rem;
+  white-space: pre;
+}
+
+/* Builder */
+.builder-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  max-width: 100%;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font-family: ui-sans-serif, system-ui, "Segoe UI", "Segoe UI Symbol", "Noto Sans", "Noto Sans Symbols 2", sans-serif;
+  font-size: 1.25rem;
+  line-height: 1;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.builder-tile:hover,
+.wide-card:hover,
+.utility-card:hover {
+  border-color: var(--color-border-hover);
+  background: var(--color-card-hover);
+}
+
+.builder-tile--pair {
+  background: var(--color-muted);
+}
+
+.builder-tile__gap {
+  color: var(--color-muted-foreground);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+/* Wide cards: never wrap multi-character faces or dividers. */
+.wide-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-width: 64px;
+  min-height: 48px;
+  padding: 0.5rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  scrollbar-width: none;
+  touch-action: manipulation;
+}
+
+.wide-card::-webkit-scrollbar {
+  display: none;
+}
+
+.wide-card__text {
+  font-family: ui-sans-serif, system-ui, "Segoe UI", "Segoe UI Symbol", "Noto Sans", "Noto Sans JP", "Noto Sans Symbols 2", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  font-size: 1rem;
+  line-height: 1.4;
+  white-space: pre;
+}
+
+/* Utility cards */
+.utility-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .utility-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+}
+
+.utility-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 132px;
+  padding: 1rem 0.625rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  text-align: center;
+  touch-action: manipulation;
+}
+
+.utility-card__glyph {
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+.utility-card__name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Below-the-fold table */
+.niche-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.niche-table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.niche-table th {
+  padding: 0.625rem 0.875rem;
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.niche-table td {
+  padding: 0.625rem 0.875rem;
+  border-top: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.niche-code {
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.niche-related-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 52px;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.niche-related-link:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+  background: var(--color-card-hover);
+}
+
+.niche-related-link__glyph {
+  flex-shrink: 0;
+  min-width: 2.5rem;
+  color: var(--color-muted-foreground);
+  font-weight: 400;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Collection links (hubs, homepage) */
+.collection-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.collection-card:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+  background: var(--color-card-hover);
+}
+
+.collection-card__glyph {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 3rem;
+  height: 3rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.home-collections {
+  margin-top: 2.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+}
+
+.collection-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.95rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-card);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.collection-pill:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+  background: var(--color-accent-soft);
+}
+
+.collection-pill__glyph {
+  color: var(--color-muted-foreground);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
 /* ── Animations ────────────────────────────────────────────── */
 @keyframes fade-in {
   from {
@@ -1048,7 +1695,8 @@ html[data-tile-overlay] .character-cell:focus-visible {
   }
 
   .toast,
-  .animate-fade-in {
+  .animate-fade-in,
+  .copy-flash[data-flash]::after {
     animation: none;
   }
 }

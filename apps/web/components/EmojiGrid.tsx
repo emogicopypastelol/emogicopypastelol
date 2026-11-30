@@ -1,4 +1,5 @@
 import type { CharacterItem } from "@repo/types";
+import { isBlank, isWideGlyph } from "@/lib/glyphs";
 import { applySkinTone } from "@/lib/skinTone";
 import { EmojiGlyph } from "./EmojiGlyph";
 
@@ -7,6 +8,9 @@ export type GridItem = Pick<CharacterItem, "id" | "character" | "name" | "catego
 /**
  * Plain buttons carrying data-* attributes; behaviour is attached once per container by
  * attachGridInteractions, so a 1,900-emoji grid has no per-tile state or listeners.
+ *
+ * Grids are square emoji tiles or wide cards (kaomoji and other multi-character items).
+ * A "row" (Recently copied) mixes both, choosing per item.
  */
 export function EmojiGrid({
   items,
@@ -27,18 +31,20 @@ export function EmojiGrid({
   roving?: boolean;
   layout?: "grid" | "row";
 }) {
-  const isKaomojiGrid = isKaomoji || items.some((i) => i.type === "kaomoji");
-  const gridClass = isKaomojiGrid ? "kaomoji-grid" : layout === "row" ? "character-row" : "character-grid";
+  const isRow = layout === "row";
+  const isKaomojiGrid = !isRow && (isKaomoji || items.some((i) => i.type === "kaomoji"));
+  const gridClass = isRow ? "character-row" : isKaomojiGrid ? "kaomoji-grid" : "character-grid";
 
   return (
     <div id={gridId} className={gridClass} data-emoji-grid={layout}>
       {items.map((item, index) => {
         const character = item.skinToneSupport ? applySkinTone(item.character, skinTone) : item.character;
+        const wide = isRow ? item.type === "kaomoji" || isWideGlyph(character) : isKaomojiGrid;
         return (
           <button
             // Recents can hold 👍 and 👍🏽, which share an id.
             key={item.id + item.character}
-            className={isKaomojiGrid ? "kaomoji-cell" : "character-cell emoji-char"}
+            className={wide ? "kaomoji-cell" : "character-cell emoji-char"}
             data-char={character}
             data-name={item.name}
             data-id={item.id}
@@ -47,10 +53,12 @@ export function EmojiGrid({
             tabIndex={roving ? -1 : undefined}
             type="button"
           >
-            {isKaomojiGrid ? (
-              <span>{character}</span>
-            ) : (
+            {!wide ? (
               <EmojiGlyph character={character} name={item.name} category={item.category} eager={index < eagerImages} />
+            ) : isBlank(character) ? (
+              <span className="kaomoji-cell__blank">{item.name}</span>
+            ) : (
+              <span>{character}</span>
             )}
           </button>
         );

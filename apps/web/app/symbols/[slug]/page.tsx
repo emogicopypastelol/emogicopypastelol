@@ -9,13 +9,16 @@ import { AdSlot } from "@/components/AdSlot";
 import { ExploreMoreLinks } from "@/components/ExploreMoreLinks";
 import { SymbolDetailClient } from "./client";
 import { SITE_URL, pageMetadata } from "@/lib/site";
+import { getSeoPage, getSeoPagesByHub, seoPagePath } from "@/data/seo-pages";
+import { NichePage } from "@/components/niche/NichePage";
 
 const TITLE_PREVIEW_COUNT = 3;
 
-// Categories and individual symbols share the /symbols/[slug] route.
+// Categories, individual symbols and landing pages (data/seo-pages) share the /symbols/[slug] route.
 export async function generateStaticParams() {
   const categoryParams = symbolCategories.map((cat) => ({ slug: cat.slug }));
   const symbolParams = symbols.map((s) => ({ slug: s.slug }));
+  const landingParams = getSeoPagesByHub("symbols").map((page) => ({ slug: page.slug }));
 
   const categorySlugs = new Set(symbolCategories.map((c) => c.slug));
   for (const sym of symbols) {
@@ -25,8 +28,16 @@ export async function generateStaticParams() {
       );
     }
   }
+  const symbolSlugs = new Set(symbols.map((s) => s.slug));
+  for (const { slug } of landingParams) {
+    if (categorySlugs.has(slug) || symbolSlugs.has(slug)) {
+      throw new Error(
+        `[Routing Invariant] Landing page slug "${slug}" collides with a symbol or category slug. Rename it in data/seo-pages.`
+      );
+    }
+  }
 
-  return [...categoryParams, ...symbolParams];
+  return [...categoryParams, ...symbolParams, ...landingParams];
 }
 
 export const dynamicParams = false;
@@ -37,6 +48,16 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+
+  const landing = getSeoPage("symbols", slug);
+  if (landing) {
+    return pageMetadata({
+      title: landing.title,
+      absoluteTitle: true,
+      description: landing.description,
+      path: seoPagePath(landing),
+    });
+  }
 
   const category = symbolCategories.find((c) => c.slug === slug);
   if (category) {
@@ -72,6 +93,9 @@ export default async function SymbolCategoryOrDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+
+  const landing = getSeoPage("symbols", slug);
+  if (landing) return <NichePage page={landing} />;
 
   const category = symbolCategories.find((c) => c.slug === slug);
   if (category) {

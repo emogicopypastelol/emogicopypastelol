@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_URL } from "@/lib/site";
+import { HUBS, getSeoPagesByHub, seoPagePath } from "@/data/seo-pages";
 
 export const metadata: Metadata = {
   title: "Site Information & Directory",
@@ -49,6 +50,12 @@ export default function InfoPage() {
                 Kaomoji
               </Link>
               <span className="text-muted-foreground"> — Japanese-style text emoticons organized by expression.</span>
+            </li>
+            <li>
+              <Link href="/invisible-text" className="text-primary hover:underline font-medium">
+                Invisible Text
+              </Link>
+              <span className="text-muted-foreground"> — Blank characters for game names, empty messages, and bios.</span>
             </li>
           </ul>
         </div>
@@ -130,6 +137,29 @@ export default function InfoPage() {
             </li>
           </ul>
         </div>
+      </section>
+
+      {/* Landing-page collections, grouped by hub */}
+      <section className="space-y-8 mb-10">
+        {(["invisible-text", "symbols", "kaomoji"] as const).map((hub) => (
+          <div key={hub}>
+            <h2 className="text-lg font-semibold border-b border-border pb-1 mb-3">
+              <Link href={HUBS[hub].path} className="hover:text-primary">
+                {HUBS[hub].name} Collections
+              </Link>
+            </h2>
+            <ul className="list-disc list-inside space-y-1.5 text-sm">
+              {getSeoPagesByHub(hub).map((page) => (
+                <li key={page.slug}>
+                  <Link href={seoPagePath(page)} className="text-primary hover:underline font-medium">
+                    {page.navLabel}
+                  </Link>
+                  <span className="text-muted-foreground"> — {page.intro}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
 
       {/* Advertising & Promotion */}

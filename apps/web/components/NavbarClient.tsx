@@ -6,18 +6,13 @@ import Link from "next/link";
 import { ChevronDown, Menu, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
+import { PRIMARY_NAV, isNavActive } from "@/lib/navigation";
 
 // Lazy-loaded: defers the CategoryMegaMenu bundle (~11 KB) until first interaction.
 const CategoryMegaMenu = dynamic(
   () => import("./CategoryMegaMenu").then((m) => ({ default: m.CategoryMegaMenu })),
   { ssr: false, loading: () => null }
 );
-
-const MAIN_LINKS = [
-  { href: "/emoji", label: "Emoji" },
-  { href: "/symbols", label: "Symbols" },
-  { href: "/kaomoji", label: "Kaomoji" },
-] as const;
 
 /** Desktop links + Categories mega menu, and the mobile hamburger drawer. */
 export function NavbarClient() {
@@ -28,7 +23,7 @@ export function NavbarClient() {
 
   const categoriesTriggerRef = useRef<HTMLButtonElement>(null);
 
-  const isCategoryActive = MAIN_LINKS.some(({ href }) => pathname.startsWith(href));
+  const isCategoryActive = PRIMARY_NAV.some((item) => isNavActive(item, pathname));
 
   useEffect(() => {
     setIsCategoriesOpen(false);
@@ -38,19 +33,20 @@ export function NavbarClient() {
   return (
     <>
       <nav
-        className="hidden md:flex items-center gap-2 mr-auto"
+        className="hidden lg:flex items-center gap-1 mr-auto"
         style={{ marginLeft: 36 }}
         aria-label="Main Navigation"
       >
-        {MAIN_LINKS.map(({ href, label }) => {
-          const active = pathname.startsWith(href);
+        {PRIMARY_NAV.map((item) => {
+          const { href, label } = item;
+          const active = isNavActive(item, pathname);
           return (
             <Link
               key={href}
               href={href}
               aria-current={pathname === href ? "page" : undefined}
               className={cn(
-                "flex h-10 items-center rounded-lg px-3 text-[15px] outline-none transition-colors",
+                "flex h-10 items-center whitespace-nowrap rounded-lg px-2.5 text-[15px] outline-none transition-colors",
                 active
                   ? "font-semibold text-accent-text"
                   : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -88,7 +84,7 @@ export function NavbarClient() {
         </button>
       </nav>
 
-      <div className="flex md:hidden items-center">
+      <div className="flex lg:hidden items-center">
         <button
           type="button"
           onClick={() => setIsMobileMenuOpen((prev) => !prev)}
@@ -107,10 +103,11 @@ export function NavbarClient() {
       />
 
       {isMobileMenuOpen && (
-        <div className="border-t border-border bg-background px-5 py-4 md:hidden absolute top-full left-0 right-0 z-50 shadow-lg">
+        <div className="border-t border-border bg-background px-5 py-4 lg:hidden absolute top-full left-0 right-0 z-50 shadow-lg">
           <nav className="flex flex-col gap-1">
-            {MAIN_LINKS.map(({ href, label }) => {
-              const active = pathname.startsWith(href);
+            {PRIMARY_NAV.map((item) => {
+              const { href, label } = item;
+              const active = isNavActive(item, pathname);
               return (
                 <Link
                   key={href}

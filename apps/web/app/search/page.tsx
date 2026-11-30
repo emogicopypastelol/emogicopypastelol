@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { SearchPageClient } from "./client";
 import { SITE_URL } from "@/lib/site";
 
@@ -13,7 +14,10 @@ export default function SearchPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       <h1 className="text-2xl font-bold mb-6">Search Characters</h1>
-      <SearchPageClient />
+      {/* useSearchParams opts the box out of prerendering; the fallback holds its height. */}
+      <Suspense fallback={<div className="h-11" />}>
+        <SearchPageClient />
+      </Suspense>
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 import { loadOgFonts } from "@/lib/ogFonts";
+import { getSeoPage } from "@/data/seo-pages";
+import { renderSeoPageOgImage } from "@/lib/nicheOgImage";
 import { kaomojiCategories, kaomoji } from "@repo/data";
 
 export const runtime = "nodejs";
@@ -18,6 +20,8 @@ export default async function OpenGraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const landing = getSeoPage("kaomoji", slug);
+  if (landing) return renderSeoPageOgImage(landing);
   const category = kaomojiCategories.find((c) => c.slug === slug);
   const categoryKaomoji = kaomoji.filter((k) => k.category === slug);
   const sample = categoryKaomoji.slice(0, 3).map((k) => k.character).join("   ");

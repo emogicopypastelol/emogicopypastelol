@@ -11,6 +11,7 @@ import {
   emojiCategoryPagePath,
 } from "@/lib/emojiPagination";
 import { SITE_URL } from "@/lib/site";
+import { seoPages, seoPagePath } from "@/data/seo-pages";
 
 const configuredUpdatedAt = process.env.CONTENT_UPDATED_AT;
 const configuredLastModified = configuredUpdatedAt
@@ -31,9 +32,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: SITE_URL + "/emoji", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
     { url: SITE_URL + "/symbols", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
     { url: SITE_URL + "/kaomoji", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
+    { url: SITE_URL + "/gaming-names", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
+    { url: SITE_URL + "/bio-symbols", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
+    { url: SITE_URL + "/popular", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
+    { url: SITE_URL + "/invisible-text", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
     { url: SITE_URL + "/about", ...lastModifiedFields, changeFrequency: "monthly", priority: 0.4 },
     { url: SITE_URL + "/info", ...lastModifiedFields, changeFrequency: "monthly", priority: 0.3 },
   ];
+
+  // High-intent landing pages. Listed before categories so /kaomoji/shrug (which replaced the
+  // "Shrug & Meh" category page) keeps this priority after de-duplication.
+  const landingPages: MetadataRoute.Sitemap = seoPages.map((page) => ({
+    url: SITE_URL + seoPagePath(page),
+    ...lastModifiedFields,
+    changeFrequency: "monthly",
+    priority: 0.9,
+  }));
 
   const emojiCategoryPages: MetadataRoute.Sitemap = emojiCategories.map((category) => ({
     url: SITE_URL + "/emoji/" + category.slug,
@@ -94,6 +108,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const allEntries = [
     ...staticPages,
+    ...landingPages,
     ...emojiCategoryPages,
     ...emojiCategoryPaginationPages,
     ...symbolCategoryPages,
