@@ -11,6 +11,15 @@ export const SITE_HOST = new URL(SITE_URL).host;
 export const SITE_NAME = "CopyPaste Unicode";
 
 /**
+ * Public support address shown on Contact, Privacy and Terms. Set NEXT_PUBLIC_CONTACT_EMAIL in Vercel
+ * to a real, monitored inbox before applying for AdSense; the fallback is only a placeholder.
+ */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "support@yourdomain.com";
+
+/** "Last updated" date for the About, Contact, Privacy Policy and Terms pages. */
+export const LEGAL_UPDATED = { iso: "2026-11-30", label: "November 30, 2026" };
+
+/**
  * Metadata for an indexable page. Next replaces a parent's `openGraph` and `twitter` objects instead
  * of merging them, so pages that only set title/url would silently lose og:site_name and og:locale.
  * Social previews use the route's 1200×630 opengraph-image, hence the large card.

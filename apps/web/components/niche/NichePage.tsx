@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Lightbulb } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
   HUBS,
   codePoints,
@@ -12,9 +12,12 @@ import {
 } from "@/data/seo-pages";
 import { Breadcrumbs, breadcrumbJsonLd, type Crumb } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
+import { AdSlot } from "@/components/AdSlot";
 import { SITE_URL } from "@/lib/site";
 import { InvisibleCopyPanel } from "./InvisibleCopyPanel";
+import { PageGuideSection, faqJsonLd } from "@/components/guide/PageGuideSection";
 import { SymbolBuilder } from "./SymbolBuilder";
+import { TestPasteBox } from "@/components/guide/TestPasteBox";
 import { UtilityGrid } from "./UtilityGrid";
 import { WideCardGrid } from "./WideCardGrid";
 
@@ -40,6 +43,7 @@ export function NichePage({ page }: { page: SeoPage }) {
         inLanguage: "en",
         isPartOf: { "@type": "WebSite", name: "CopyPaste Unicode", url: SITE_URL },
       },
+      faqJsonLd(page.guide),
     ],
   };
 
@@ -55,8 +59,11 @@ export function NichePage({ page }: { page: SeoPage }) {
 
       <CopyInterface page={page} />
 
-      <div className="mt-10 space-y-5">
-        <HowToCard page={page} />
+      {/* Generous gap between the copy buttons and anything below, so a future ad here can't catch stray taps. */}
+      <AdSlot type="banner" className="mt-14" />
+
+      <div className="mt-14 space-y-5">
+        <PageGuideSection slug={page.slug} guide={page.guide} />
         <UnicodeTableCard page={page} />
         <RelatedCard page={page} hubName={hub.name} hubPath={hub.path} />
       </div>
@@ -72,34 +79,20 @@ function CopyInterface({ page }: { page: SeoPage }) {
     case "builder":
       return <SymbolBuilder groups={page.groups!} placeholder="Type your name or bio, then tap symbols to add them…" />;
     case "wide-cards":
-      return <WideCardGrid groups={page.groups!} id={gridId} />;
+      return (
+        <>
+          <WideCardGrid groups={page.groups!} id={gridId} />
+          <TestPasteBox placeholder="Paste here to check every piece copied, then edit or add text around it…" />
+        </>
+      );
     case "utility-grid":
-      return <UtilityGrid groups={page.groups!} id={gridId} />;
+      return (
+        <>
+          <UtilityGrid groups={page.groups!} id={gridId} />
+          <TestPasteBox placeholder="Paste a symbol here to preview it in your font, or type text around it…" />
+        </>
+      );
   }
-}
-
-function HowToCard({ page }: { page: SeoPage }) {
-  return (
-    <section className="niche-section" aria-labelledby={`${page.slug}-howto`}>
-      <h2 id={`${page.slug}-howto`} className="niche-section__title">
-        How to Use
-      </h2>
-      <ol className="mt-4 space-y-3">
-        {page.howTo.steps.map((step, index) => (
-          <li key={index} className="flex gap-3">
-            <span className="niche-step" aria-hidden="true">
-              {index + 1}
-            </span>
-            <span className="pt-0.5 text-sm leading-relaxed">{step}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="niche-tip">
-        <Lightbulb size={16} className="mt-0.5 shrink-0 text-accent-text" aria-hidden="true" />
-        <span>{page.howTo.tip}</span>
-      </p>
-    </section>
-  );
 }
 
 function CharacterCell({ char }: { char: string }) {

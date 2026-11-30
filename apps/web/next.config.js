@@ -7,6 +7,9 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },
+  redirects: async () => [
+    { source: "/privacy", destination: "/privacy-policy", permanent: true },
+  ],
   headers: async () => [
     {
       // Vercel deployment and branch URLs (…-emogicopypastelol-1420.vercel.app) serve the same pages

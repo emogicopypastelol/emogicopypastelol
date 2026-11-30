@@ -1,7 +1,7 @@
 import { item, pair } from "./helpers";
-import type { SeoPage } from "./types";
+import type { SeoPageData } from "./types";
 
-export const gamingPages: SeoPage[] = [
+export const gamingPages: SeoPageData[] = [
   {
     slug: "gaming-clan-name",
     hub: "symbols",
@@ -71,14 +71,6 @@ export const gamingPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Switch to Add mode, type your name in the composer, then tap a bracket like ꧁ ꧂ to wrap it.",
-        "Add a clan tag such as 亗 or 么 in front, check the character counter, then tap Copy All.",
-        "In Free Fire or BGMI, use your Name Change or Rename Card, paste the name and confirm.",
-      ],
-      tip: "Both games cap nickname length, and some decorative symbols count as two characters. Check the composer counter before spending a rename card.",
-    },
     unicode: [
       { char: "꧁", name: "Javanese Left Rerenggan", use: "Left ornament around a gaming name" },
       { char: "꧂", name: "Javanese Right Rerenggan", use: "Matching right ornament" },
@@ -153,14 +145,6 @@ export const gamingPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Tap a crown to copy it, or switch to Add mode and build a name like ♛ KING ♛.",
-        "Wrap your name in 【 】 or 『 』 and add a badge such as ᴠɪᴘ, then tap Copy All.",
-        "Paste it into a Free Fire or BGMI rename card, your Instagram bio or a Discord nickname.",
-      ],
-      tip: "Chess crowns (♔ ♚) are plain text, so they follow your font color and usually pass game name filters. 👑 is an emoji and may be blocked in some games.",
-    },
     unicode: [
       { char: "♔", name: "White Chess King", use: "Outlined text crown" },
       { char: "♕", name: "White Chess Queen", use: "Outlined queen crown" },
@@ -234,14 +218,6 @@ export const gamingPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Tap a gun, sword or crosshair to copy it. Text-art guns are copied in one piece.",
-        "Paste it into your Free Fire, BGMI, COD Mobile or Discord nickname, e.g. ▄︻デ══━一 SNIPER.",
-        "If the game rejects it, try a shorter gun like ︻デ═一 or a single symbol such as ⌖. Long art can exceed the name limit.",
-      ],
-      tip: "Text-art guns are built from a katakana letter (デ) and box-drawing lines (═ ━), so they look best in apps with full Unicode font support.",
-    },
     unicode: [
       { char: "︻", name: "Presentation Form for Vertical Left Black Lenticular Bracket", use: "Gun barrel and scope piece" },
       { char: "デ", name: "Katakana Letter De", use: "Trigger and grip of text guns" },
@@ -304,14 +280,6 @@ export const gamingPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Switch to Add mode, type your name in the composer, then tap a wing pair like ༺ ༻ to wrap it.",
-        "Stack pairs for a bigger frame, e.g. ꧁༺ Name ༻꧂, or tap a single 🪽 to copy it.",
-        "Tap Copy All and paste into your game nickname, Instagram name or Discord profile.",
-      ],
-      tip: "Wing pairs are mirror images: the left piece goes before the name and the right piece after it. The composer's wrap buttons place both for you.",
-    },
     unicode: [
       { char: "༺", name: "Tibetan Mark Gug Rtags Gyon", use: "Left wing before a name" },
       { char: "༻", name: "Tibetan Mark Gug Rtags Gyas", use: "Right wing after a name" },

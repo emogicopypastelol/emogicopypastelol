@@ -8,6 +8,7 @@ import { EmojiDetailClient } from "./client";
 import { StaticCharacterGrid } from "@/components/StaticCharacterGrid";
 import { AdSlot } from "@/components/AdSlot";
 import { CategoryView } from "./CategoryView";
+import { EmojiFacts, describeEmoji } from "./EmojiFacts";
 import { EMOJI_CATEGORY_PAGE_SIZE } from "@/lib/emojiPagination";
 import { ExploreMoreLinks } from "@/components/ExploreMoreLinks";
 import { SITE_URL, pageMetadata } from "@/lib/site";
@@ -170,6 +171,24 @@ export default async function EmojiOrCategoryPage({
 
       <EmojiDetailClient emoji={emoji} categoryName={categoryName} />
 
+      <EmojiFacts emoji={emoji} categoryName={categoryName} allEmoji={getAllEmoji()} />
+
+      {emoji.keywords.length > 0 && (
+        <section className="mt-8 space-y-2">
+          <h2 className="text-sm font-semibold text-muted-foreground">Keywords & Search Terms</h2>
+          <div className="flex flex-wrap gap-1.5">
+            {emoji.keywords.map((kw) => (
+              <span
+                key={kw}
+                className="px-2.5 py-1 rounded-md bg-secondary text-secondary-foreground text-xs font-medium"
+              >
+                #{kw}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+
       {related.length > 0 && (
         <section className="mt-10">
           <h2 className="text-lg font-semibold mb-3">Related Emojis</h2>
@@ -183,11 +202,9 @@ export default async function EmojiOrCategoryPage({
         <h2 className="text-base font-semibold text-foreground">
           About the {emoji.name} ({emoji.character}) Emoji
         </h2>
+        <p>{describeEmoji(emoji, categoryName).join(" ")}</p>
         <p>
-          The <strong>{emoji.name}</strong> ({emoji.character}) was approved as part of Unicode and can be used on all major operating systems and web browsers including Apple iOS, macOS, Google Android, Windows, and Linux.
-        </p>
-        <p>
-          To copy this emoji, click the green &ldquo;Copy Emoji&rdquo; button above or tap directly on the character. You can then paste it into any text message, social media post (X / Twitter, Instagram, TikTok), document, or code file.
+          Tap the emoji or the &ldquo;Copy Emoji&rdquo; button to copy it, then paste it into a message, post, document or code.
         </p>
       </section>
 

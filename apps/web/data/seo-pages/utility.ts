@@ -1,7 +1,7 @@
 import { item } from "./helpers";
-import type { SeoPage } from "./types";
+import type { SeoPageData } from "./types";
 
-export const utilityPages: SeoPage[] = [
+export const utilityPages: SeoPageData[] = [
   {
     slug: "religious-symbols",
     hub: "symbols",
@@ -60,14 +60,6 @@ export const utilityPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Tap a symbol to copy it. Om, Trishul, Khanda, Crescent and Cross are grouped by faith.",
-        "Paste it into WhatsApp festival wishes, an Instagram bio or status, e.g. ॐ नमः शिवाय 🔱 or Eid Mubarak ☪.",
-        "In Microsoft Word, type the code from the badge (e.g. 0950) and press Alt+X to insert the symbol directly.",
-      ],
-      tip: "The Hindu swastika 卐 is a sacred sign of good fortune. Outside South Asia it can be mistaken for the Nazi emblem, so add context when posting for an international audience.",
-    },
     unicode: [
       { char: "ॐ", name: "Devanagari Om", use: "Sacred sound of Hinduism" },
       { char: "卐", name: "CJK Unified Ideograph-5350", use: "Right-facing swastika for good fortune" },
@@ -130,14 +122,6 @@ export const utilityPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Tap ₹ or any currency sign to copy it. The badges show its Unicode code and keyboard shortcut.",
-        "On Windows with the English (India) keyboard layout, press Ctrl + Alt + 4 (or AltGr + 4) to type ₹ directly.",
-        "On a Mac, press Ctrl + Cmd + Space, search “rupee” in the Character Viewer and click ₹. On phones, long-press the currency key.",
-      ],
-      tip: "₹ (U+20B9) was added in Unicode 6.0 in 2010. The older ₨ (U+20A8) is the generic “Rs” rupee sign still used in Pakistan, Sri Lanka and Nepal.",
-    },
     unicode: [
       { char: "₹", name: "Indian Rupee Sign", use: "Official symbol of the Indian rupee" },
       { char: "$", name: "Dollar Sign", use: "US and other dollar currencies", entity: "&dollar;" },

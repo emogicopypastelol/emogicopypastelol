@@ -2,7 +2,13 @@ import { gamingPages } from "./gaming";
 import { invisiblePages } from "./invisible";
 import { kaomojiPages } from "./kaomoji";
 import { socialPages } from "./social";
-import type { HubSlug, SeoPage } from "./types";
+import { duplicateSentenceProblems, guideProblems } from "./guideText";
+import { gamingGuides } from "./guides/gaming";
+import { invisibleGuides } from "./guides/invisible";
+import { kaomojiGuides } from "./guides/kaomoji";
+import { socialGuides } from "./guides/social";
+import { utilityGuides } from "./guides/utility";
+import type { HubSlug, PageGuide, SeoPage, SeoPageData } from "./types";
 import { utilityPages } from "./utility";
 
 export type * from "./types";
@@ -20,13 +26,28 @@ export const HUBS: Record<HubSlug, Hub> = {
   kaomoji: { slug: "kaomoji", name: "Kaomoji", path: "/kaomoji" },
 };
 
+const guides: Record<string, PageGuide> = {
+  ...invisibleGuides,
+  ...socialGuides,
+  ...gamingGuides,
+  ...kaomojiGuides,
+  ...utilityGuides,
+};
+
+function withGuide(page: SeoPageData): SeoPage {
+  const guide = guides[page.slug];
+  if (!guide) throw new Error(`[seo-pages] "${page.slug}" has no guide in data/seo-pages/guides/`);
+  return { ...page, guide };
+}
+
 export const seoPages: readonly SeoPage[] = [
   ...invisiblePages,
   ...socialPages,
   ...gamingPages,
   ...kaomojiPages,
   ...utilityPages,
-];
+].map(withGuide);
+
 
 const bySlug = new Map(seoPages.map((page) => [page.slug, page]));
 
@@ -80,6 +101,13 @@ function validate() {
     if (page.layoutType === "invisible" ? !page.invisible : !page.groups?.length) {
       problems.push(`${at} layout "${page.layoutType}" is missing its copy data`);
     }
+
+    problems.push(...guideProblems(page.slug, page.guide));
+  }
+
+  problems.push(...duplicateSentenceProblems(seoPages.map((page) => ({ id: page.slug, guide: page.guide }))));
+  for (const slug of Object.keys(guides)) {
+    if (!bySlug.has(slug)) problems.push(`[${slug}] guide has no matching page`);
   }
 
   if (problems.length) throw new Error(`[seo-pages] Invalid page data:\n  ${problems.join("\n  ")}`);

@@ -50,6 +50,28 @@ export interface UnicodeRow {
   entity?: string;
 }
 
+/**
+ * The written guide below a landing page's tool. Every page gets 400–600 words of its own copy;
+ * index.ts fails the build if a page is outside that range or shares a sentence with another page.
+ */
+export interface PageGuide {
+  /** "Introduction & Overview": what it is, how it works technically and why it is useful. 1–2 paragraphs. */
+  overview: readonly string[];
+  /** "Method 1: One-Click Copy" steps. */
+  oneClick: readonly string[];
+  /** "Method 2: Manual Copy & Testing" steps, using the page's text box. */
+  manual: readonly string[];
+  /** Practical tip shown under the two methods. */
+  tip: string;
+  /** "Where You Can Use It": concrete use cases for this page's characters. */
+  uses: readonly { title: string; text: string }[];
+  /** 4–5 questions; also emitted as FAQPage JSON-LD. */
+  faqs: readonly { q: string; a: string }[];
+}
+
+/** A page as written in the data files, before its guide is attached. */
+export type SeoPageData = Omit<SeoPage, "guide">;
+
 export interface SeoPage {
   /** Last URL segment. Unique across all hubs. */
   slug: string;
@@ -67,7 +89,8 @@ export interface SeoPage {
   glyph: string;
   groups?: readonly CopyGroup[];
   invisible?: InvisibleConfig;
-  howTo: { steps: readonly [string, string, string]; tip: string };
+  /** Editorial section rendered below the tool. Lives in guides/, merged in by index.ts. */
+  guide: PageGuide;
   unicode: readonly UnicodeRow[];
   /** Slugs of 4–5 closely related landing pages. */
   related: readonly string[];

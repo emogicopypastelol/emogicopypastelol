@@ -1,7 +1,7 @@
 import { item, pair } from "./helpers";
-import type { SeoPage } from "./types";
+import type { SeoPageData } from "./types";
 
-export const socialPages: SeoPage[] = [
+export const socialPages: SeoPageData[] = [
   {
     slug: "aesthetic-instagram-bio",
     hub: "symbols",
@@ -73,14 +73,6 @@ export const socialPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Tap a symbol to copy it instantly, or switch to Add mode and tap several to build a bio line in the composer.",
-        "Type your words between the symbols, e.g. ⋆｡˚ ☾ dreamer ☽ ˚｡⋆, then tap Copy All.",
-        "In Instagram, open Edit profile → Bio, paste and save. Instagram bios have a 150-character limit.",
-      ],
-      tip: "Thin symbols like ⋆ ˚ ₊ read as aesthetic because they are small and airy. Pair them with one colored emoji such as 🎀 or ✨ rather than many.",
-    },
     unicode: [
       { char: "✨", name: "Sparkles", use: "Glow accent at the start or end of a bio line" },
       { char: "⋆", name: "Star Operator", use: "Tiny star for minimal dividers" },
@@ -168,14 +160,6 @@ export const socialPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Tap a crown, flame or bracket to copy it, or switch to Add mode to build a full attitude line.",
-        "Type a short line like 👑 Born to Rule 👑 or wrap your name in 【 】, then tap Copy All.",
-        "On Instagram or Facebook, open Edit profile → Bio, paste and save.",
-      ],
-      tip: "Bold symbols work best in moderation: one bracket pair around your name plus a single icon reads cleaner than a row of ten emojis.",
-    },
     unicode: [
       { char: "👑", name: "Crown", use: "Royal, boss-style bios and names" },
       { char: "♚", name: "Black Chess King", use: "Text crown that follows your font color" },
@@ -256,14 +240,6 @@ export const socialPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Tap any heart, flower or butterfly to copy it, or switch to Add mode to build your bio line.",
-        "Try a soft pattern like ୨ ♡ your name ♡ ୧ or ʚ name ɞ, then tap Copy All.",
-        "Paste it into Instagram (Edit profile → Bio), TikTok or Snapchat and save.",
-      ],
-      tip: "Text hearts such as ♡ and ❥ match the font of your bio, while emoji hearts like 💗 add color. Mixing one of each looks balanced.",
-    },
     unicode: [
       { char: "♡", name: "White Heart Suit", use: "Outlined heart that suits any font" },
       { char: "❀", name: "Black Florette", use: "Text flower for soft borders" },
@@ -335,14 +311,6 @@ export const socialPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Tap a divider to copy the full line exactly as shown, spaces included.",
-        "Paste it on its own line between sections of your Instagram bio, Notion page or notes app.",
-        "On Discord, put a box top above a heading and the matching box bottom below it to frame a channel title.",
-      ],
-      tip: "Line widths depend on each app's font, so a divider that fills a phone screen may look shorter on desktop. Use a short line for bios and a longer one for Discord.",
-    },
     unicode: [
       { char: "─", name: "Box Drawings Light Horizontal", use: "Thin, clean line segment" },
       { char: "━", name: "Box Drawings Heavy Horizontal", use: "Bold line for headings" },
@@ -402,14 +370,6 @@ export const socialPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Tap a tick to copy it. The badge shows its Unicode code point.",
-        "Paste it into your bio, chat, Google Docs or Excel. Text ticks (✓ ✔) take the font color; emoji ticks (✅ ☑️) stay colored.",
-        "In Microsoft Word, type the code (for example 2713) and press Alt+X to turn it into ✓ without copying.",
-      ],
-      tip: "No Unicode character reproduces the official verified badge on Instagram or X. ☑️ and ✔️ are the closest look-alikes, and their colors vary by phone.",
-    },
     unicode: [
       { char: "✓", name: "Check Mark", use: "Plain tick for lists and docs", entity: "&check;" },
       { char: "✔", name: "Heavy Check Mark", use: "Bold tick, also shown as an emoji" },

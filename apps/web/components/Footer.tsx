@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSeoPageBySlug, seoPagePath } from "@/data/seo-pages";
 import { PRIMARY_NAV } from "@/lib/navigation";
+import { LEGAL_LINKS } from "@/components/LegalPage";
 
 interface FooterLink {
   href: string;
@@ -52,13 +53,8 @@ const FOOTER_SECTIONS: { title: string; links: FooterLink[] }[] = [
     ],
   },
   {
-    title: "About",
-    links: [
-      { href: "/about", label: "About" },
-      { href: "/info", label: "Site Directory" },
-      { href: "/privacy", label: "Privacy Policy" },
-      { href: "/terms", label: "Terms of Service" },
-    ],
+    title: "Company",
+    links: [...LEGAL_LINKS, { href: "/info", label: "Site Directory" }],
   },
 ];
 

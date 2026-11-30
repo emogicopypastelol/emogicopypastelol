@@ -11,6 +11,9 @@ import { SymbolDetailClient } from "./client";
 import { SITE_URL, pageMetadata } from "@/lib/site";
 import { getSeoPage, getSeoPagesByHub, seoPagePath } from "@/data/seo-pages";
 import { NichePage } from "@/components/niche/NichePage";
+import { getSymbolCategoryGuide } from "@/data/category-guides";
+import { PageGuideSection, faqJsonLd } from "@/components/guide/PageGuideSection";
+import { TestPasteBox } from "@/components/guide/TestPasteBox";
 
 const TITLE_PREVIEW_COUNT = 3;
 
@@ -101,6 +104,7 @@ export default async function SymbolCategoryOrDetailPage({
   if (category) {
     const categorySymbols = symbols.filter((s) => s.category === slug);
     const relatedCategories = symbolCategories.filter((c) => c.slug !== slug).slice(0, 4);
+    const guide = getSymbolCategoryGuide(slug);
     const jsonLd = {
       "@context": "https://schema.org",
       "@graph": [
@@ -123,6 +127,7 @@ export default async function SymbolCategoryOrDetailPage({
             url: `${SITE_URL}/symbols/${item.slug}`,
           })),
         },
+        ...(guide ? [faqJsonLd(guide)] : []),
       ],
     };
 
@@ -155,16 +160,26 @@ export default async function SymbolCategoryOrDetailPage({
         <p className="text-muted-foreground mb-6">
           {category.description}. Click any symbol to copy it instantly. {categorySymbols.length} symbols available.
         </p>
-        <p className="mb-6 text-sm leading-relaxed text-muted-foreground">
-          These {category.name.toLowerCase()} symbols are useful in usernames, headings, messages, documents, and code comments. They are Unicode characters, so you can copy them once and paste them across compatible apps and platforms.
-        </p>
+        {!guide && (
+          <p className="mb-6 text-sm leading-relaxed text-muted-foreground">
+            These {category.name.toLowerCase()} symbols are useful in usernames, headings, messages, documents, and code comments. They are Unicode characters, so you can copy them once and paste them across compatible apps and platforms.
+          </p>
+        )}
 
         <StaticCharacterGrid
           items={categorySymbols}
           gridId={`symbols-${category.slug}-grid`}
         />
+        {guide && <TestPasteBox placeholder="Paste a symbol here to preview it in your font, or type text around it…" />}
 
-        <AdSlot type="banner" className="mt-8" />
+        {/* Generous gap between the copyable grid and anything below, so a future ad can't catch stray taps. */}
+        <AdSlot type="banner" className="mt-14" />
+
+        {guide && (
+          <div className="mt-14">
+            <PageGuideSection slug={`symbols-${category.slug}`} guide={guide} />
+          </div>
+        )}
 
         <section className="mt-10">
           <h2 className="text-lg font-semibold mb-4">Related Symbol Categories</h2>

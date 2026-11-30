@@ -1,128 +1,132 @@
-import type { Metadata } from "next";
-import { SITE_URL } from "@/lib/site";
+import Link from "next/link";
+import { kaomoji, symbols } from "@repo/data";
+import { getAllEmoji } from "@/lib/data";
+import { ExternalLink, LegalPage } from "@/components/LegalPage";
+import { SITE_NAME, pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "About",
+export const metadata = pageMetadata({
+  title: "About Us",
   description:
-    "About CopyPaste Unicode — a free, privacy-first utility for searching and copying emoji, symbols, and Unicode characters. Learn how it works, where the data comes from, and what we collect.",
-  alternates: {
-    canonical: `${SITE_URL}/about`,
-  },
-};
+    "CopyPaste Unicode is a free, fast tool for copying emoji, symbols, kaomoji and invisible text. No sign-up, no install. Learn who we are and how the site works.",
+  path: "/about",
+});
+
+const TOOLS = [
+  { href: "/emoji", label: "Emoji", text: "every standard emoji, grouped by the official Unicode categories, with codes for each one." },
+  { href: "/symbols", label: "Text symbols", text: "hearts, stars, arrows, math, currency, Greek letters and other special characters." },
+  { href: "/kaomoji", label: "Kaomoji", text: "Japanese-style text faces such as ¯\\_(ツ)_/¯ and (╯°□°)╯︵ ┻━┻." },
+  { href: "/invisible-text", label: "Invisible text", text: "blank characters for empty messages, game names and spacing tricks." },
+  { href: "/gaming-names", label: "Gaming names", text: "stylish symbols for player names and clan tags." },
+  { href: "/bio-symbols", label: "Bio symbols", text: "dividers, decorations and aesthetic symbols for social media profiles." },
+];
 
 export default function AboutPage() {
+  const counts = {
+    emoji: getAllEmoji().length.toLocaleString("en-US"),
+    symbols: symbols.length.toLocaleString("en-US"),
+    kaomoji: kaomoji.length.toLocaleString("en-US"),
+  };
+
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="text-2xl font-bold mb-4">About CopyPaste Unicode</h1>
+    <LegalPage
+      path="/about"
+      title="About Us"
+      showUpdated={false}
+      intro={
+        <>
+          {SITE_NAME} is a free online tool that lets you find a character and copy it in one tap. No
+          accounts, no downloads, no clutter: just the character you need, ready to paste.
+        </>
+      }
+    >
+      <h2>Why we built this</h2>
+      <p>
+        Typing a special character is harder than it should be. The ✓ you want for a checklist, the → for a
+        slide, the ♡ for a bio, or a blank name in a game is usually buried in a menu, hidden behind a
+        keyboard shortcut, or missing from your phone&apos;s keyboard. Most people end up searching the web,
+        copying from a random page, and hoping the character comes through correctly.
+      </p>
+      <p>
+        We built {SITE_NAME} to make that a five-second job. Every character on the site is one tap away
+        from your clipboard, and it works the same on phones, tablets and computers.
+      </p>
 
-      <div className="text-sm leading-relaxed space-y-6 text-foreground">
-        <p className="text-muted-foreground">
-          CopyPaste Unicode is a free, fast utility for finding and copying emoji, symbols,
-          and Unicode characters. No accounts, no sign-ups — just search, click, and paste.
-        </p>
+      <h2>What you can do here</h2>
+      <p>
+        The library has <strong>{counts.emoji} emoji</strong>, <strong>{counts.symbols} text symbols</strong>{" "}
+        and <strong>{counts.kaomoji} kaomoji</strong>, plus ready-made collections for specific uses:
+      </p>
+      <ul>
+        {TOOLS.map((tool) => (
+          <li key={tool.href}>
+            <Link href={tool.href}>{tool.label}</Link>: {tool.text}
+          </li>
+        ))}
+      </ul>
 
-        <section>
-          <h2 className="text-lg font-semibold mb-2">What&apos;s in the Library</h2>
-          <p className="text-muted-foreground mb-3">
-            The library currently contains <strong className="text-foreground">2,164 characters</strong> across three types:
-          </p>
-          <ul className="list-disc list-inside space-y-1 text-muted-foreground pl-1">
-            <li>
-              <strong className="text-foreground">1,898 emoji</strong> — organized into 9 official Unicode categories (Smileys &amp; Emotion, People &amp; Body, Animals &amp; Nature, Food &amp; Drink, Travel &amp; Places, Activities, Objects, Symbols, and Flags), covering all characters defined in the Unicode Emoji Standard.
-            </li>
-            <li>
-              <strong className="text-foreground">177 text symbols</strong> — including hearts, stars, arrows, mathematical operators, currency signs, Greek letters, music notation, weather symbols, technical marks, and miscellaneous glyphs, organized into 13 categories.
-            </li>
-            <li>
-              <strong className="text-foreground">89 kaomoji</strong> — Japanese-style text emoticons (顔文字) spanning 8 emotion categories: Happy, Love, Cute, Shrug, Sad, Angry, Animals, and Action.
-            </li>
-          </ul>
-        </section>
+      <h2>What we care about</h2>
+      <h3>Speed</h3>
+      <p>
+        Pages are pre-built and served from a global network, so they load quickly even on slow mobile
+        connections. Search runs inside your browser, so results appear as you type without waiting on a
+        server.
+      </p>
+      <h3>Simplicity</h3>
+      <p>
+        Tap a character and it is copied. There is nothing to sign up for, install or configure. Your
+        recently copied characters and your skin tone choice are remembered on your own device so you can
+        reuse them quickly.
+      </p>
+      <h3>Helpfulness</h3>
+      <p>
+        Each emoji has its own page with its official name, Unicode code points, HTML and CSS codes and the
+        version it was added in. That is useful when a character does not display correctly, or when you
+        need to use it in a website, document or piece of code.
+      </p>
 
-        <section>
-          <h2 className="text-lg font-semibold mb-2">How the Search Works</h2>
-          <p className="text-muted-foreground">
-            Search runs entirely in your browser using a custom multi-strategy matching algorithm. It supports:
-          </p>
-          <ul className="list-disc list-inside space-y-1 text-muted-foreground pl-1 mt-2">
-            <li><strong className="text-foreground">Exact match</strong> — direct character or name match gets the highest score.</li>
-            <li><strong className="text-foreground">Prefix match</strong> — typing &ldquo;grin&rdquo; finds &ldquo;Grinning Face&rdquo; before fuzzy results.</li>
-            <li><strong className="text-foreground">Keyword match</strong> — each character has curated search tags (e.g. searching &ldquo;thumbs up&rdquo; finds 👍).</li>
-            <li><strong className="text-foreground">Category match</strong> — searching &ldquo;heart&rdquo; surfaces heart-category items.</li>
-            <li><strong className="text-foreground">Fuzzy match</strong> — typo-tolerant fallback using edit-distance scoring.</li>
-          </ul>
-          <p className="text-muted-foreground mt-2">
-            The search index (split into three modular JSON files) is loaded lazily the first time you focus the search box and cached for the rest of your session. No search query ever leaves your device.
-          </p>
-        </section>
+      <h2>Where the characters come from</h2>
+      <p>
+        We do not invent or own any of these characters. They are part of the{" "}
+        <ExternalLink href="https://home.unicode.org/">Unicode Standard</ExternalLink>, the free, open
+        standard that lets every modern device display the same text. We rely on free and open-source
+        resources to describe them accurately:
+      </p>
+      <ul>
+        <li>
+          <strong>Unicode emoji data</strong>: emoji names, groups and versions come from the Unicode
+          Consortium&apos;s published data files, via the open-source{" "}
+          <ExternalLink href="https://github.com/muan/unicode-emoji-json">unicode-emoji-json</ExternalLink>{" "}
+          package (MIT License).
+        </li>
+        <li>
+          <strong>Twemoji</strong>: flag emoji and a few others that some systems cannot draw are shown with
+          the open-source{" "}
+          <ExternalLink href="https://github.com/jdecked/twemoji">Twemoji</ExternalLink> artwork, licensed
+          under CC BY 4.0. Copyright Twitter, Inc. and other contributors.
+        </li>
+        <li>
+          <strong>Symbols and kaomoji</strong>: our lists are hand-picked from the Unicode character charts
+          and from text faces that have been shared freely across the internet for decades.
+        </li>
+      </ul>
+      <p>
+        How an emoji looks depends on your device. Apple, Google, Microsoft and Samsung each draw their own
+        version, so the same character can look slightly different when you paste it somewhere else.
+      </p>
 
-        <section>
-          <h2 className="text-lg font-semibold mb-2">Data Sources</h2>
-          <p className="text-muted-foreground">
-            Character data comes from two authoritative Unicode sources:
-          </p>
-          <ul className="list-disc list-inside space-y-1 text-muted-foreground pl-1 mt-2">
-            <li>
-              <a
-                href="https://unicode.org"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                Unicode Standard
-              </a>{" "}
-              — names, codepoints, category classifications, and version data for all characters.
-            </li>
-            <li>
-              <a
-                href="https://cldr.unicode.org"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                Unicode CLDR (Common Locale Data Repository)
-              </a>{" "}
-              — English-language search keywords and annotations used to power natural-language search (e.g. searching &ldquo;happy&rdquo; or &ldquo;birthday&rdquo;).
-            </li>
-            <li>
-              <a
-                href="https://github.com/twitter/twemoji"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                Twemoji
-              </a>{" "}
-              — open-source SVG emoji art (CC BY 4.0) used to render regional flags and a small number of emoji with inconsistent platform rendering.
-            </li>
-          </ul>
-        </section>
+      <h2>How the site is funded</h2>
+      <p>
+        {SITE_NAME} is free for everyone. To cover hosting and development we may show advertising,
+        including ads served by Google AdSense. Ads are always kept separate from the characters you copy.
+        Our <Link href="/privacy-policy">Privacy Policy</Link> explains how advertising cookies work and how
+        you can turn off personalized ads.
+      </p>
 
-        <section>
-          <h2 className="text-lg font-semibold mb-2">Privacy</h2>
-          <p className="text-muted-foreground">
-            We do not collect personal data. We do not use first-party cookies for tracking.
-            All search and copy operations happen entirely in your browser — nothing is sent to any server at runtime.
-            Your emoji tray and recently copied items are stored in your browser&apos;s <code>localStorage</code> and never leave your device.
-          </p>
-          <p className="text-muted-foreground mt-2">
-            The site is funded by programmatic advertising. Ad networks may set their own cookies in accordance with their privacy policies. See our{" "}
-            <a href="/privacy" className="text-primary hover:underline">Privacy Policy</a>{" "}
-            for details.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-lg font-semibold mb-2">Contact &amp; Advertising</h2>
-          <p className="text-muted-foreground">
-            For general questions, directory links, or site information, please visit the{" "}
-            <a href="/info" className="text-primary hover:underline">
-              site directory &amp; information page
-            </a>
-            .
-          </p>
-        </section>
-      </div>
-    </div>
+      <h2>Get in touch</h2>
+      <p>
+        Found a character that does not copy correctly, a missing symbol, or a mistake? We read every
+        message. Visit our <Link href="/contact">Contact Us</Link> page and we will get back to you.
+      </p>
+    </LegalPage>
   );
 }

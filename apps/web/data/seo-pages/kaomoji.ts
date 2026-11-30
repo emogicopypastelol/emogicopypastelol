@@ -1,8 +1,8 @@
 import { item } from "./helpers";
-import type { SeoPage } from "./types";
+import type { SeoPageData } from "./types";
 
 // Backslashes are doubled: "¯\\_(ツ)_/¯" is the string ¯\_(ツ)_/¯.
-export const kaomojiPages: SeoPage[] = [
+export const kaomojiPages: SeoPageData[] = [
   {
     slug: "shrug",
     hub: "kaomoji",
@@ -52,14 +52,6 @@ export const kaomojiPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Tap any shrug to copy it with both arms and the ツ face intact.",
-        "Paste it into WhatsApp, Instagram, Messenger or a text message as it is.",
-        "On Discord, Reddit or Slack, use the Markdown-safe version: its extra backslashes stop the arm and mouth from disappearing.",
-      ],
-      tip: "The face in ¯\\_(ツ)_/¯ is the Japanese katakana ツ (tsu), and the arms are a macron, a backslash, underscores and a slash.",
-    },
     unicode: [
       { char: "¯", name: "Macron", use: "Raised shoulders of the shrug", entity: "&macr;" },
       { char: "ツ", name: "Katakana Letter Tu", use: "The smiling face" },
@@ -110,14 +102,6 @@ export const kaomojiPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Tap a flip to copy it. The face, arms and table are copied together.",
-        "Paste it into Discord, WhatsApp, Twitch chat or a group text when things go wrong.",
-        "End the joke politely with a put-the-table-back face such as ┬─┬ノ( º _ ºノ).",
-      ],
-      tip: "The table is made of box-drawing characters (┻━┻ upside down, ┬─┬ upright), and the motion line ︵ is a vertical-form parenthesis.",
-    },
     unicode: [
       { char: "╯", name: "Box Drawings Light Arc Up and Left", use: "Raised arms doing the flip" },
       { char: "□", name: "White Square", use: "Wide-open shouting mouth" },
@@ -175,14 +159,6 @@ export const kaomojiPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Tap a Lenny face to copy it with all of its combining marks.",
-        "Paste it into Discord, Reddit, Twitch or a group chat.",
-        "If the eyebrows look shifted, that's the app's font: the copied text is still correct and looks right to most readers.",
-      ],
-      tip: "The eyebrows ( ͡ ) and mouth ( ͜ ) are combining characters that attach to the character before them, which is why Lenny faces look slightly different from app to app.",
-    },
     unicode: [
       { char: "͡", name: "Combining Double Inverted Breve", use: "The raised eyebrows" },
       { char: "°", name: "Degree Sign", use: "The eyes", entity: "&deg;" },
@@ -232,14 +208,6 @@ export const kaomojiPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Tap a bear or cat face to copy it instantly.",
-        "Paste it into Instagram captions, WhatsApp, Discord or your bio for a soft, playful tone.",
-        "Combine a face with a heart or symbol, e.g. ʕ•ᴥ•ʔﾉ♡, to say hi or thank you.",
-      ],
-      tip: "The bear's snout ᴥ is the phonetic letter Ain, and the cat's mouth ω is the Greek letter omega. That's why these faces work in almost every app.",
-    },
     unicode: [
       { char: "ʕ", name: "Latin Letter Pharyngeal Voiced Fricative", use: "Left side of the bear's head" },
       { char: "ᴥ", name: "Latin Letter Ain", use: "Bear snout" },
@@ -295,14 +263,6 @@ export const kaomojiPages: SeoPage[] = [
         ],
       },
     ],
-    howTo: {
-      steps: [
-        "Tap a face to copy it. Tears and mouths are copied exactly as shown.",
-        "Paste it into WhatsApp, Instagram DMs, Discord or a caption to show you're upset, or pretending to be.",
-        "Pick the tone: (T_T) is light and jokey, while (ಥ﹏ಥ) and (╥﹏╥) read as genuinely heartbroken.",
-      ],
-      tip: "The tear-filled eyes ಥ come from the Kannada script, and ╥ is a box-drawing piece that looks like tears running down.",
-    },
     unicode: [
       { char: "╥", name: "Box Drawings Down Double and Horizontal Single", use: "Streaming tears" },
       { char: "﹏", name: "Wavy Low Line", use: "Wobbly, upset mouth" },

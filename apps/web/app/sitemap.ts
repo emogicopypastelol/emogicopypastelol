@@ -37,6 +37,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: SITE_URL + "/popular", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
     { url: SITE_URL + "/invisible-text", ...lastModifiedFields, changeFrequency: "weekly", priority: 0.95 },
     { url: SITE_URL + "/about", ...lastModifiedFields, changeFrequency: "monthly", priority: 0.4 },
+    { url: SITE_URL + "/contact", ...lastModifiedFields, changeFrequency: "yearly", priority: 0.3 },
+    { url: SITE_URL + "/privacy-policy", ...lastModifiedFields, changeFrequency: "yearly", priority: 0.2 },
+    { url: SITE_URL + "/terms", ...lastModifiedFields, changeFrequency: "yearly", priority: 0.2 },
     { url: SITE_URL + "/info", ...lastModifiedFields, changeFrequency: "monthly", priority: 0.3 },
   ];
 

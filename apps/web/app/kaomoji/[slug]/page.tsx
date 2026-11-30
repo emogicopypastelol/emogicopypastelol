@@ -9,6 +9,9 @@ import { AdSlot } from "@/components/AdSlot";
 import { SITE_URL, pageMetadata } from "@/lib/site";
 import { getSeoPage, getSeoPagesByHub, seoPagePath } from "@/data/seo-pages";
 import { NichePage } from "@/components/niche/NichePage";
+import { getKaomojiCategoryGuide } from "@/data/category-guides";
+import { PageGuideSection, faqJsonLd } from "@/components/guide/PageGuideSection";
+import { TestPasteBox } from "@/components/guide/TestPasteBox";
 
 // Categories and landing pages (data/seo-pages) share this route. A landing page replaces a
 // category with the same slug: /kaomoji/shrug is the richer Shrug landing page, which includes
@@ -68,6 +71,7 @@ export default async function KaomojiCategoryPage({
   const categoryItems = kaomoji.filter((k) => k.category === slug);
   const relatedCategories = kaomojiCategories.filter((c) => c.slug !== slug).slice(0, 4);
   const pageUrl = `${SITE_URL}/kaomoji/${slug}`;
+  const guide = getKaomojiCategoryGuide(slug);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -90,6 +94,7 @@ export default async function KaomojiCategoryPage({
           name: item.name,
         })),
       },
+      ...(guide ? [faqJsonLd(guide)] : []),
     ],
   };
 
@@ -122,17 +127,27 @@ export default async function KaomojiCategoryPage({
       <p className="text-muted-foreground mb-6">
         {category.description}. Click any kaomoji to copy it to your clipboard instantly. {categoryItems.length} emoticons available.
       </p>
-      <p className="mb-6 text-sm leading-relaxed text-muted-foreground">
-        Kaomoji are text-based Japanese emoticons that work well in chats, profiles, captions, and notes. Copy a favorite below and keep the punctuation exactly as shown for the intended expression.
-      </p>
+      {!guide && (
+        <p className="mb-6 text-sm leading-relaxed text-muted-foreground">
+          Kaomoji are text-based Japanese emoticons that work well in chats, profiles, captions, and notes. Copy a favorite below and keep the punctuation exactly as shown for the intended expression.
+        </p>
+      )}
 
       <StaticCharacterGrid
         items={categoryItems}
         gridId={`kaomoji-${category.slug}-grid`}
         isKaomoji
       />
+      {guide && <TestPasteBox placeholder="Paste a kaomoji here to check every character copied, then add your message…" />}
 
-      <AdSlot type="banner" className="mt-8" />
+      {/* Generous gap between the copyable grid and anything below, so a future ad can't catch stray taps. */}
+      <AdSlot type="banner" className="mt-14" />
+
+      {guide && (
+        <div className="mt-14">
+          <PageGuideSection slug={`kaomoji-${category.slug}`} guide={guide} />
+        </div>
+      )}
 
       <section className="mt-10">
         <h2 className="text-lg font-semibold mb-4">Other Kaomoji Categories</h2>

@@ -7,6 +7,9 @@ import { SearchToolbar } from "@/components/SearchToolbar";
 import { AdSlot } from "@/components/AdSlot";
 import { emojiCategoryPagePath } from "@/lib/emojiPagination";
 import { SITE_URL } from "@/lib/site";
+import { getEmojiCategoryGuide } from "@/data/category-guides";
+import { PageGuideSection, faqJsonLd } from "@/components/guide/PageGuideSection";
+import { TestPasteBox } from "@/components/guide/TestPasteBox";
 
 interface CategoryViewProps {
   category: Category;
@@ -32,6 +35,8 @@ const CATEGORY_GUIDANCE: Record<string, string> = {
 export function CategoryView({ category: cat, items, totalCount, currentPage, totalPages, startIndex }: CategoryViewProps) {
   const relatedCategories = emojiCategories.filter((c) => c.slug !== cat.slug);
   const guidance = CATEGORY_GUIDANCE[cat.slug] ?? `Browse ${cat.name.toLowerCase()} emoji for messages, captions, documents, and creative text.`;
+  // The written guide appears on the first page only; later pages would repeat it word for word.
+  const guide = currentPage === 1 ? getEmojiCategoryGuide(cat.slug) : undefined;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -54,6 +59,7 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
           url: `${SITE_URL}/emoji/${item.slug}`,
         })),
       },
+      ...(guide ? [faqJsonLd(guide)] : []),
     ],
   };
 
@@ -104,9 +110,17 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
             eagerImages={24}
           />
         </div>
+        <TestPasteBox placeholder="Paste emoji here to see how your device shows them, or combine a few…" />
       </section>
 
-      <AdSlot type="banner" className="mt-8" />
+      {/* Generous gap between the copyable grid and anything below, so a future ad can't catch stray taps. */}
+      <AdSlot type="banner" className="mt-14" />
+
+      {guide && (
+        <div className="mt-14">
+          <PageGuideSection slug={`emoji-${cat.slug}`} guide={guide} />
+        </div>
+      )}
 
       <section className="content-section mt-8">
         <div className="section-heading">
@@ -130,20 +144,23 @@ export function CategoryView({ category: cat, items, totalCount, currentPage, to
         </div>
       </section>
 
-      <section className="content-section mt-8 text-sm text-muted-foreground leading-relaxed space-y-3">
-        <h2 className="text-base font-semibold text-foreground">
-          About {cat.name} Emoji
-        </h2>
-        <p>
-          The <strong>{cat.name}</strong> category contains {totalCount} emoji
-          that are part of the Unicode Standard. These emoji work across all
-          modern platforms including Apple iOS, macOS, Google Android, Windows,
-          and Linux. Click any emoji above to copy it to your clipboard, then
-          paste it into any text message, social media post, document, or code
-          file.
-        </p>
-        <p>{guidance} Unicode characters may look slightly different across platforms, but the underlying character remains copyable and interoperable.</p>
-      </section>
+      {/* Later pages keep the short About blurb; page 1 has the full guide instead. */}
+      {!guide && (
+        <section className="content-section mt-8 text-sm text-muted-foreground leading-relaxed space-y-3">
+          <h2 className="text-base font-semibold text-foreground">
+            About {cat.name} Emoji
+          </h2>
+          <p>
+            The <strong>{cat.name}</strong> category contains {totalCount} emoji
+            that are part of the Unicode Standard. These emoji work across all
+            modern platforms including Apple iOS, macOS, Google Android, Windows,
+            and Linux. Click any emoji above to copy it to your clipboard, then
+            paste it into any text message, social media post, document, or code
+            file.
+          </p>
+          <p>{guidance} Unicode characters may look slightly different across platforms, but the underlying character remains copyable and interoperable.</p>
+        </section>
+      )}
 
       <section className="content-section mt-8">
         <div className="section-heading">

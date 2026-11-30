@@ -119,19 +119,25 @@ export default function InfoPage() {
           <ul className="list-disc list-inside space-y-1.5 text-sm">
             <li>
               <Link href="/about" className="text-primary hover:underline font-medium">
-                About
+                About Us
               </Link>
-              <span className="text-muted-foreground"> — Mission, architecture, client-side execution, and project background.</span>
+              <span className="text-muted-foreground"> — What the site is for, how it works, and where the character data comes from.</span>
             </li>
             <li>
-              <Link href="/privacy" className="text-primary hover:underline font-medium">
+              <Link href="/contact" className="text-primary hover:underline font-medium">
+                Contact Us
+              </Link>
+              <span className="text-muted-foreground"> — Report a problem, suggest a symbol, or send a privacy request.</span>
+            </li>
+            <li>
+              <Link href="/privacy-policy" className="text-primary hover:underline font-medium">
                 Privacy Policy
               </Link>
               <span className="text-muted-foreground"> — Information on data retention, local browser storage, and third-party advertising cookies.</span>
             </li>
             <li>
               <Link href="/terms" className="text-primary hover:underline font-medium">
-                Terms of Service
+                Terms &amp; Conditions
               </Link>
               <span className="text-muted-foreground"> — Usage terms, disclaimer of warranties, and permitted use guidelines.</span>
             </li>
@@ -185,7 +191,7 @@ export default function InfoPage() {
             </ul>
           </div>
           <p>
-            For advertising opportunities, programmatic banner placements, or partnership inquiries, please review our standard units listed above or contact our team via the site information directory.
+            For advertising opportunities, programmatic banner placements, or partnership inquiries, please review our standard units listed above or contact our team through the <Link href="/contact" className="text-primary hover:underline">Contact Us</Link> page.
           </p>
         </div>
       </section>

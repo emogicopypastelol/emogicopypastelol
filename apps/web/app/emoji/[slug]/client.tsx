@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Copy, Check, Code } from "lucide-react";
 import type { CharacterItem } from "@repo/types";
 import { copyCharacter, copyText } from "@/lib/copyActions";
-import { isFlagEmoji, shouldRenderTwemoji, getTwemojiUrl } from "@/lib/flags";
+import { shouldRenderTwemoji, getTwemojiUrl } from "@/lib/flags";
 
 type CopyTarget = "char" | "shortcode" | "unicode";
 
@@ -18,14 +18,12 @@ export function EmojiDetailClient({ emoji, categoryName }: { emoji: CharacterIte
     setTimeout(() => setCopiedType(null), 1500);
   }
 
-  const htmlEntity = `&#${emoji.character.codePointAt(0)};`;
   const unicodeStr = emoji.unicode?.join(" ") ?? "";
   const shortcode = `:${emoji.slug.replace(/-/g, "_")}:`;
-  const isFlag = isFlagEmoji(emoji.character, emoji.category);
   const useSvg = shouldRenderTwemoji(emoji.character, emoji.category);
 
   return (
-    <div className="space-y-8">
+    <div>
       <div className="flex flex-col sm:flex-row items-center gap-6 p-6 sm:p-8 rounded-2xl border border-border bg-card shadow-sm">
         <button
           onClick={() => handleCopy(emoji.character, "char")}
@@ -118,66 +116,6 @@ export function EmojiDetailClient({ emoji, categoryName }: { emoji: CharacterIte
           </div>
         </div>
       </div>
-
-      <div className="rounded-xl border border-border bg-card p-5">
-        <h2 className="text-base font-semibold mb-3">Technical Information</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-          <div className="space-y-2">
-            <div className="flex justify-between py-1.5 border-b border-border/50">
-              <span className="text-muted-foreground">Character</span>
-              <span className="font-semibold text-lg emoji-char inline-flex items-center gap-2">
-                {isFlag ? (
-                  <img
-                    src={getTwemojiUrl(emoji.character)}
-                    alt={emoji.name}
-                    className="w-6 h-6 object-contain pointer-events-none"
-                    draggable={false}
-                  />
-                ) : null}
-                <span>{emoji.character}</span>
-              </span>
-            </div>
-            <div className="flex justify-between py-1.5 border-b border-border/50">
-              <span className="text-muted-foreground">Unicode Codepoint</span>
-              <span className="font-mono text-xs font-medium">{unicodeStr}</span>
-            </div>
-            <div className="flex justify-between py-1.5 border-b border-border/50">
-              <span className="text-muted-foreground">Category</span>
-              <span>{categoryName}</span>
-            </div>
-          </div>
-          <div className="space-y-2">
-            <div className="flex justify-between py-1.5 border-b border-border/50">
-              <span className="text-muted-foreground">HTML Entity (Decimal)</span>
-              <span className="font-mono text-xs">{htmlEntity}</span>
-            </div>
-            <div className="flex justify-between py-1.5 border-b border-border/50">
-              <span className="text-muted-foreground">Emoji Version</span>
-              <span>{emoji.version ? `Emoji ${emoji.version}` : "Unicode 1.0+"}</span>
-            </div>
-            <div className="flex justify-between py-1.5 border-b border-border/50">
-              <span className="text-muted-foreground">Skin Tone Modifiers</span>
-              <span>{emoji.skinToneSupport ? "Supported" : "Not supported"}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {emoji.keywords.length > 0 && (
-        <div className="space-y-2">
-          <h2 className="text-sm font-semibold text-muted-foreground">Keywords & Search Terms</h2>
-          <div className="flex flex-wrap gap-1.5">
-            {emoji.keywords.map((kw) => (
-              <span
-                key={kw}
-                className="px-2.5 py-1 rounded-md bg-secondary text-secondary-foreground text-xs font-medium"
-              >
-                #{kw}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
